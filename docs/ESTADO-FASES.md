@@ -10,7 +10,7 @@
 **XXE (XML malicioso) en el fork:** PR [#4](https://github.com/Alexendros/clienteafirma/pull/4) @ `fee3debe1`  
 **Archify monorepo:** [`.archify/20261001-0010-monorepo-canonical/`](../.archify/20261001-0010-monorepo-canonical/SUITE-SUMMARY.json)  
 **Archify e2e remediación:** [`.archify/20260930-2331-remediation-360-e2e/`](../.archify/20260930-2331-remediation-360-e2e/SUITE-SUMMARY.json)  
-**Meta histórico:** [Alexendros/Autofirma-2026](https://github.com/Alexendros/Autofirma-2026) (a archivar tras el traslado de org)
+**Meta histórico:** `Alexendros/Autofirma-2026` ya no existe con ese nombre. No queda pendiente de archivar.
 
 | Fase | Estado | Evidencia |
 |------|--------|-----------|

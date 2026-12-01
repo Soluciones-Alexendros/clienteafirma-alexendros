@@ -27,12 +27,18 @@ grep -R -F -q 'System.getProperty(UrlHttpManagerImpl.JAVA_PARAM_STRICT_SSL_CHECK
 grep -Fq 'strictSslChecks` por defecto' README.md || fail "README no documenta strictSslChecks por defecto"
 ok "SSL estricto por defecto coincide con el código"
 
-for row in 'RPM' 'AppImage' 'Flatpak'; do
+for row in 'RPM' 'Flatpak'; do
   grep -E "^\| ${row} \| Pendiente \|" docs/integration/ROADMAP.md >/dev/null \
     || fail "ROADMAP no mantiene ${row} como pendiente"
 done
-grep -E '^\| Firmas GPG \(`\.asc`\) en la release \| Pendiente \|' docs/integration/ROADMAP.md >/dev/null \
-  || fail "ROADMAP no mantiene las firmas de la release como pendientes"
+seen=0
+while IFS= read -r line; do
+  [[ "$line" == '| AppImage |'* || "$line" == '| Firmas GPG (`'* ]] || continue
+  [[ "$line" == *'v1.9.2-autofirma-alexendros'* ]] || fail "ROADMAP no sitúa esta fila en el borrador 1.9.2: ${line}"
+  [[ "$line" == *'no está en la release publicada'* ]] || fail "ROADMAP anuncia como publicado: ${line}"
+  seen=$((seen + 1))
+done < docs/integration/ROADMAP.md
+[[ "$seen" -eq 2 ]] || fail "ROADMAP no tiene las dos filas de AppImage y firmas (hay ${seen})"
 ok "ROADMAP no anuncia como publicados los assets ausentes"
 
 if [[ -f release-notes.md && -d release-artifacts ]]; then

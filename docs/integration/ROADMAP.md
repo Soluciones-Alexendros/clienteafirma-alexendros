@@ -1,9 +1,11 @@
 # Hoja de ruta de integración — Autofirma comunitaria
 
-**Fecha de refresco:** 2026-11-03 · **Versión:** 3.1
+**Fecha de refresco:** 2026-12-01 · **Versión:** 3.2
 **Repositorio canónico:** [Soluciones-Alexendros/clienteafirma-alexendros](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros), rama `master`.
 
 Este documento recoge solo lo que se puede comprobar hoy en `master` o en GitHub. Cada punto marcado como hecho tiene al final una comprobación concreta. Si algo no se puede comprobar, no se da por hecho. El tablero diario está en [TASKS.md](../TASKS.md).
+
+La actualización del 2026-12-01 prevalece sobre el inventario del 2026-11-03 en los puntos que nombra. El trabajo abierto está en las issues #180–#186.
 
 ---
 
@@ -33,17 +35,17 @@ E3, E4.2 y E5 continúan fuera de alcance. No se declara ninguna release nueva c
 | ID | Qué es | Estado real | Dónde se ve |
 |----|--------|-------------|-------------|
 | P0 | Alineación del repositorio y CI mínima | Hecho | PR #1, `ci.yml` |
-| P1-BC | Migración de SpongyCastle a BouncyCastle 1.86 | Hecho en el fork | PR #3 y subida a 1.86. PR al oficial [#573](https://github.com/ctt-gob-es/clienteafirma/pull/573) cerrada sin fusionar; seguimiento en [#572](https://github.com/ctt-gob-es/clienteafirma/issues/572) |
-| P1-TEST | Batería de pruebas de validación en módulos cripto | Hecho | [TEST-PORTING-MAP.md](TEST-PORTING-MAP.md) |
-| P1-TLS | Comprobaciones SSL estrictas | Hecho a medias | Ver apartado P1-TLS |
-| P2-A11Y | Nombres accesibles (certificado, PIN, confirmar) | Hecho en `master`; prueba real con lector de pantalla pendiente | Ver apartado P2-A11Y |
-| P2-PACK | Empaquetado Linux | Solo DEB funcional | Ver apartado P2-PACK |
+| P1-BC | Migración de SpongyCastle a BouncyCastle 1.86 | Hecho en el fork | PR #3 y subida a 1.86. [#572](https://github.com/ctt-gob-es/clienteafirma/issues/572) cerrada como hecha el 2026-09-30. [#573](https://github.com/ctt-gob-es/clienteafirma/pull/573) cerrada sin fusionar |
+| P1-TEST | Batería de pruebas de validación en módulos cripto | Hecho | [TEST-PORTING-MAP.md](TEST-PORTING-MAP.md). En CI desde el PR #123 |
+| P1-TLS | Comprobaciones SSL estrictas | Hecho a medias | Por defecto activo. Falta la casilla: [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181) |
+| P2-A11Y | Nombres accesibles (certificado, PIN, confirmar) | Hecho en `master`; prueba real con lector de pantalla pendiente | [#180](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/180) |
+| P2-PACK | Empaquetado Linux | DEB publicado. AppImage y firmas en el borrador. Faltan RPM y Flatpak | [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183) |
 | P3-ORG | Repositorio dentro de la organización `Soluciones-Alexendros` | Hecho | La URL canónica de arriba |
 | P3-ARCHIVE | Retirar el repositorio meta `Alexendros/Autofirma-2026` | Hecho (ya no existe con ese nombre) | Ver criterios |
 | P3-TRIPHASE | Servidor trifásico (firma en tres pasos con servidor) | Experimental | Informe F8; no bloquea el núcleo |
 | R1 | Ronda 1 de seguridad (zip slip, sincronización con el oficial) | Hecho | PR 105, 106, 107 |
-| R2 | Ronda 2 (releases como borrador, Renovate, Scorecard, plantillas) | Abierto, pendiente de fusionar | PR 110, 111, 112, 113, 117 |
-| REL-1.9.2 | Versión 1.9.2 | Pendiente | Espera a que se fusione el PR 110 |
+| R2 | Ronda 2 (releases como borrador, Renovate, Scorecard, plantillas) | Hecho | PR 110, 111, 112, 113 y 117 fusionados el 2026-11-01. No hay PRs de `renovate[bot]` |
+| REL-1.9.2 | Versión 1.9.2 | Borrador creado; el código sigue en 1.9.1 | [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184). No se publica desde aquí |
 
 ---
 
@@ -79,18 +81,18 @@ Análisis: [TLS-OVERLAP-ANALYSIS.md](TLS-OVERLAP-ANALYSIS.md).
 
 ---
 
-## P2-PACK — Empaquetado Linux (solo DEB funcional)
+## P2-PACK — Empaquetado Linux
 
 | Formato | Estado real | Prueba |
 |---------|-------------|--------|
 | DEB | Funcional | Publicado en la release `v1.9.1-autofirma-alexendros` |
 | JAR | Funcional | Publicado en la misma release, con `SHA256SUMS` |
-| RPM | Pendiente | Hay ficheros `.spec` en `afirma-simple-installer/linux/`, pero ninguna release trae un `.rpm` |
-| AppImage | Pendiente | Hay un script (`scripts/f6-appimage.sh`) y un paso en `release.yml`, pero ninguna release trae un `.AppImage` |
+| RPM | Pendiente | Hay ficheros `.spec` en `afirma-simple-installer/linux/`. Ni la release publicada ni el borrador traen un `.rpm` |
+| AppImage | En el borrador, no está en la release publicada | El borrador `v1.9.2-autofirma-alexendros` trae `Autofirma-x86_64.AppImage`. No está en la release publicada |
 | Flatpak | Pendiente | Solo hay un manifiesto en `packaging/flatpak/` |
-| Firmas GPG (`.asc`) en la release | Pendiente | La release actual no trae ficheros `.asc` |
+| Firmas GPG (`.asc`) en la release | En el borrador, no está en la release publicada | El borrador `v1.9.2-autofirma-alexendros` trae `.asc`. No está en la release publicada |
 
-Nota: el texto automático de notas de `release.yml` anuncia RPM, AppImage y firmas GPG. Ese texto no refleja lo que se publica de verdad y hay que corregirlo.
+Las notas del borrador las genera `scripts/ci/release_notes.py` a partir de los ficheros que de verdad se adjuntan. RPM y Flatpak siguen fuera: [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183).
 
 ---
 
@@ -99,35 +101,38 @@ Nota: el texto automático de notas de `release.yml` anuncia RPM, AppImage y fir
 - **Zip slip corregido (PR 105, fusionado).** Las 6 alertas de extracción insegura de ZIP se cerraron. Hay una única utilidad común: `afirma-core/.../misc/ZipSecurePaths.java`.
 - **Sincronización con el oficial (PR 106 y 107, fusionados).** Se trajeron 3 cambios del oficial (NSS y paquete DEB). El registro está en [upstream-sync.md](../upstream-sync.md), incluida la diferencia deliberada en `KeyStoreUtilities`.
 
-## Ronda 2 (abierta, pendiente de fusionar)
+## Ronda 2 (fusionada el 2026-11-01)
 
 | PR | Qué hace | Estado |
 |----|----------|--------|
-| 110 | Las releases se crean como borrador | Abierto. Hoy `release.yml` publica directamente (`draft: false`) |
-| 111 | Configuración de Renovate afinada | Abierto. Ojo: la app de Renovate no está instalada, así que la configuración no hace nada aún |
-| 112 | OpenSSF Scorecard en CI | Abierto |
-| 113 | Plantilla de PR con lista de seguridad | Abierto |
-| 117 | Plantilla de issue para alertas de seguridad (sustituye al PR 91) | Abierto. El PR 91 se cierra sin fusionar después |
+| 110 | Las releases se crean como borrador | Fusionado. `release.yml` llama a `gh release create --draft` |
+| 111 | Configuración de Renovate afinada | Fusionado. No hay PRs de `renovate[bot]`; instalar la app sigue siendo una decisión de la organización |
+| 112 | OpenSSF Scorecard en CI | Fusionado. Existe `.github/workflows/scorecard.yml` |
+| 113 | Plantilla de PR con lista de seguridad | Fusionado |
+| 117 | Plantilla de issue para alertas de seguridad (sustituye al PR 91) | Fusionado. El PR 91 se cerró sin fusionar |
 
-**Cobertura JaCoCo:** el plugin está en el `pom.xml` raíz (prepara el agente y genera el informe en la fase `verify`). Ningún flujo de CI publica ni exige el informe. Pendiente: publicarlo y fijar un mínimo.
+**Cobertura JaCoCo:** el plugin está en el `pom.xml` raíz y el umbral de `afirma-core` entró con el PR #122. Ningún workflow publica el informe. Sigue en [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182).
 
-**Versión 1.9.2:** pendiente. El `pom.xml` sigue en 1.9.1. Se sacará cuando el PR 110 esté fusionado, para que salga como borrador.
+**Versión 1.9.2:** el borrador `v1.9.2-autofirma-alexendros` existe desde el 2026-11-03. El `pom.xml` sigue en 1.9.1 y el DEB del borrador se llama `autofirma-2026_1.9.1-autofirma2026.0_all.deb`. Alinearlo es [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184). No se publica la release.
 
 ---
 
 ## Próximos pasos
 
-| Orden | Qué hay que hacer | Cierre comprobable |
-|---:|---|---|
-| 1 | Fusionar PR 110, 111, 112, 113 y 117 (los fusiona Alejandro porque tocan `.github`) | `gh pr view <n> --json state` devuelve `MERGED` |
-| 2 | Cerrar PR 91 sin fusionar | `gh pr view 91 --json state` devuelve `CLOSED` |
-| 3 | Sacar 1.9.2 como borrador | `gh release view v1.9.2... --json isDraft` devuelve `true` |
-| 4 | Decidir si se instala la app de Renovate | Aparecen PRs de `renovate[bot]` |
-| 5 | Corregir las notas de `release.yml` para que solo anuncien lo publicado | Las notas coinciden con la lista de ficheros de la release |
-| 6 | RPM, AppImage y firmas GPG en la release | La release trae `.rpm`, `.AppImage` y `.asc` |
-| 7 | Publicar el informe JaCoCo en CI | Hay un artefacto de cobertura en cada ejecución de CI |
-| 8 | Sesión real con Orca documentada | Documento F7 con fecha y resultado |
-| 9 | Casilla de SSL estricto en Preferencias, rehecha sobre `master` | PR nuevo; `prefs/strict-ssl` no se fusiona |
+Comprobado el 2026-12-01.
+
+| Orden | Qué hay que hacer | Cierre comprobable | Estado |
+|---:|---|---|---|
+| 1 | Fusionar PR 110, 111, 112, 113 y 117 | `gh pr view <n> --json state` devuelve `MERGED` | Hecho el 2026-11-01 |
+| 2 | Cerrar PR 91 sin fusionar | `mergedAt` vacío y estado `CLOSED` | Hecho |
+| 3 | Sacar 1.9.2 como borrador | `gh release view v1.9.2-autofirma-alexendros --json isDraft` devuelve `true` | Hecho. El código no coincide: [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184) |
+| 4 | Decidir si se instala la app de Renovate | Aparecen PRs de `renovate[bot]` | Pendiente. No hay ninguno. No se instala desde esta puesta al día |
+| 5 | Notas que solo anuncian lo adjunto | `scripts/ci/release_notes.py` contrasta las notas con los ficheros | Hecho en el generador. El borrador 1.9.2 lista los ficheros que trae |
+| 6 | RPM y Flatpak | Una release, aunque siga en borrador, trae `.rpm` y Flatpak | Pendiente [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183). AppImage y `.asc` ya están en el borrador |
+| 7 | Publicar el informe JaCoCo en CI | Hay un artefacto de cobertura | Pendiente [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182) |
+| 8 | Sesión real con Orca documentada | Documento F7 con fecha y resultado | Pendiente [#180](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/180) |
+| 9 | Casilla de SSL estricto en Preferencias, rehecha sobre `master` | PR nuevo; `prefs/strict-ssl` no se fusiona | Pendiente [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181) |
+| 10 | El job programado DSS image termina en verde | La ejecución programada queda en `success` | Pendiente [#186](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/186) |
 
 No se reescribe el historial y no se publica ninguna release sin borrador previo.
 
@@ -139,18 +144,18 @@ Cada punto lleva el comando y el resultado esperado. Se ejecutan en un clon de `
 
 - [x] **BouncyCastle en uso:** `rg '^import org\.spongycastle' --type java` → sin resultados (el nombre solo queda en comentarios).
 - [x] **SSL estricto por defecto:** `rg -n 'JAVA_PARAM_STRICT_SSL_CHECKS, Boolean.TRUE' afirma-core/src/main/java` → aparece en `UrlHttpManagerImpl` y `SslSecurityManager`.
-- [ ] **Casilla de SSL estricto en Preferencias:** `rg -l strictSsl afirma-core-prefs afirma-simple` → hoy sin resultados.
+- [ ] **Casilla de SSL estricto en Preferencias:** `rg -l strictSsl afirma-core-prefs afirma-simple` → hoy sin resultados. Issue [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181).
 - [x] **Zip slip unificado:** `rg -l ZipSecurePaths --type java` → incluye `afirma-core/src/main/java/es/gob/afirma/core/misc/ZipSecurePaths.java`; `gh api repos/Soluciones-Alexendros/clienteafirma-alexendros/code-scanning/alerts?state=open` → ninguna alerta de zip slip.
 - [x] **Sincronización con el oficial registrada:** existe `docs/upstream-sync.md`.
 - [x] **Repositorio en la organización:** `gh repo view Soluciones-Alexendros/clienteafirma-alexendros` → responde.
 - [x] **Meta antiguo retirado:** `gh repo view Alexendros/Autofirma-2026` → no existe.
-- [x] **CI de `master` en verde:** `gh run list -b master -L 5` → todo `success`.
-- [ ] **Releases como borrador:** `rg -n 'draft:' .github/workflows/release.yml` → `draft: true` (hoy `false`, pendiente del PR 110).
-- [ ] **Scorecard:** existe un flujo de Scorecard en `.github/workflows/` (pendiente del PR 112).
-- [ ] **Renovate activo:** hay PRs de `renovate[bot]` (hoy la app no está instalada).
-- [ ] **Paquetes:** `gh release view <tag> --json assets` → incluye `.deb` (sí), `.rpm`, `.AppImage` y `.asc` (no).
-- [ ] **Cobertura en CI:** `rg -n jacoco .github/workflows` → hoy sin resultados.
-- [ ] **Versión 1.9.2:** `rg -m1 '<version>' pom.xml` → `1.9.2` (hoy `1.9.1`).
+- [ ] **CI de `master` en verde:** `gh run list -b master -L 5` incluye el fallo programado de DSS image del 2026-11-30 ([ejecución 46423796551](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/46423796551)). Issue [#186](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/186).
+- [x] **Releases como borrador:** `rg -n -- '--draft' .github/workflows/release.yml` encuentra la bandera en `gh release create`. El borrador `v1.9.2-autofirma-alexendros` tiene `isDraft=true`.
+- [x] **Scorecard:** existe `.github/workflows/scorecard.yml` (PR #112, fusionado).
+- [ ] **Renovate activo:** hay PRs de `renovate[bot]`. Hoy no hay ninguno. La configuración está fusionada (#111); instalar la app no se decide aquí.
+- [ ] **Paquetes:** la release publicada trae `.deb` y no trae `.rpm` ni Flatpak. El borrador 1.9.2 trae `.AppImage` y `.asc`, y tampoco trae `.rpm` ni Flatpak. Issue [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183).
+- [ ] **Cobertura en CI:** `rg -n jacoco .github/workflows` → hoy sin resultados. Issue [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182).
+- [ ] **Versión 1.9.2:** `rg -m1 '<version>' pom.xml` → `1.9.2` (hoy `1.9.1`). El borrador ya existe. Issue [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184).
 
 ---
 
@@ -161,20 +166,20 @@ Cada punto lleva el comando y el resultado esperado. Se ejecutan en un clon de `
 | Incompatibilidad con la API de BouncyCastle | Media | Alta | Vectores F2 y pruebas de validación |
 | Fusionar por error `prefs/strict-ssl` y deshacer la migración | Media | Alta | No se fusiona; se rehace sobre `master` |
 | Conflictos al traer cambios del oficial | Alta | Media | Registro en `upstream-sync.md` |
-| Notas de release que prometen paquetes que no se publican | Alta | Media | Paso 5 de próximos pasos |
-| Retraso del empaquetado RPM, AppImage y Flatpak | Alta | Baja | No bloquea el núcleo |
+| Notas de release que prometen paquetes que no se publican | Baja | Media | `scripts/ci/release_notes.py` solo lista los ficheros adjuntos |
+| Retraso del empaquetado RPM y Flatpak | Alta | Baja | No bloquea el núcleo. AppImage y `.asc` ya están en el borrador 1.9.2 |
 
 ---
 
 ## Fase 1 — Base sólida (avance 2026-11-01)
 
-- Tests cripto en CI: PR #123 (pendiente de fusión; `make test` incluye core + módulos `afirma-crypto-*`).
-- Umbral JaCoCo afirma-core: 14 % (PR #122, fusionado).
+- Tests cripto en CI: PR #123, fusionado el 2026-11-01. `make test` incluye core y los módulos `afirma-crypto-*`.
+- Umbral JaCoCo afirma-core: 14 % (PR #122, fusionado). El informe aún no se publica en CI ([#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182)).
 - SECURITY.md con plazos de respuesta (PR #120, fusionado).
 - Sync con el oficial documentado (PR #121, fusionado).
 - Limpieza de `.archify` (PR #119, fusionado).
-- Releases firmadas: PR #124 (pendiente de fusión; depende de #110).
-- Renovate reordenado (PR #111, pendiente de fusión).
-- Scorecard: PR #112 (pendiente de fusión).
-- Plantillas PR/issue: PR #113 y #117 (pendientes de fusión).
+- Releases firmadas: PR #124, fusionado el 2026-11-01.
+- Renovate reordenado (PR #111, fusionado). No hay PRs de `renovate[bot]`.
+- Scorecard: PR #112, fusionado.
+- Plantillas PR/issue: PR #113 y #117, fusionados. El PR #91 se cerró sin fusionar.
 - Protección de ramas verificada (rulesets 26286141 y 26288299).
