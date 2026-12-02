@@ -38,11 +38,14 @@ TEST_MODULES := afirma-core,afirma-core-keystores,afirma-core-massive,afirma-cry
 
 test:
 	mvn -B -pl $(TEST_MODULES) -am test
+	mvn -B -pl afirma-core jacoco:report
+	mkdir -p dist/jacoco-afirma-core
+	cp -a afirma-core/target/site/jacoco/. dist/jacoco-afirma-core/
 # Canal local real (T8): servidores websocket y HTTP con sus clientes.
 # Se usa el perfil env-install para que la reactor incluya los modulos del fork
 # (con -Pautofirma, afirma-core se resolveria del repositorio central).
 	mvn -B -Denv=install -pl afirma-simple -am \
-		-Dtest='HttpChannelIntegrationTest,WebSocketChannelIntegrationTest' \
+		-Dtest='HttpChannelIntegrationTest,WebSocketChannelIntegrationTest,StrictSslChecksPreferenceTest' \
 		-Dsurefire.failIfNoSpecifiedTests=false test
 
 test-crypto:

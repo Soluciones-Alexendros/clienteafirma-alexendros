@@ -131,7 +131,7 @@ Comprobado el 2026-12-01.
 | 6 | RPM y Flatpak | Una release, aunque siga en borrador, trae `.rpm` y Flatpak | Pendiente [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183). AppImage y `.asc` ya están en el borrador |
 | 7 | Publicar el informe JaCoCo en CI | Hay un artefacto de cobertura | Pendiente [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182) |
 | 8 | Sesión real con Orca documentada | Documento F7 con fecha y resultado | Pendiente [#180](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/180) |
-| 9 | Casilla de SSL estricto en Preferencias, rehecha sobre `master` | PR nuevo; `prefs/strict-ssl` no se fusiona | Pendiente [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181) |
+| 9 | Casilla de SSL estricto en Preferencias, rehecha sobre `master` | `rg -l strictSsl afirma-simple` encuentra `HttpManager` y el test. `prefs/strict-ssl` no se fusiona | Hecho. La casilla ya era «Aceptar sólo conexiones con sitios seguros»; ahora escribe `strictSslChecks` con nombre accesible y test |
 | 10 | El job programado DSS image termina en verde | La ejecución programada queda en `success` | Pendiente [#186](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/186) |
 
 No se reescribe el historial y no se publica ninguna release sin borrador previo.
@@ -144,7 +144,7 @@ Cada punto lleva el comando y el resultado esperado. Se ejecutan en un clon de `
 
 - [x] **BouncyCastle en uso:** `rg '^import org\.spongycastle' --type java` → sin resultados (el nombre solo queda en comentarios).
 - [x] **SSL estricto por defecto:** `rg -n 'JAVA_PARAM_STRICT_SSL_CHECKS, Boolean.TRUE' afirma-core/src/main/java` → aparece en `UrlHttpManagerImpl` y `SslSecurityManager`.
-- [ ] **Casilla de SSL estricto en Preferencias:** `rg -l strictSsl afirma-core-prefs afirma-simple` → hoy sin resultados. Issue [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181).
+- [x] **Casilla de SSL estricto en Preferencias:** `rg -l strictSsl afirma-simple` encuentra `HttpManager.java` y `StrictSslChecksPreferenceTest.java`. La casilla es «Aceptar sólo conexiones con sitios seguros». `prefs/strict-ssl` no se fusiona. Issue [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181).
 - [x] **Zip slip unificado:** `rg -l ZipSecurePaths --type java` → incluye `afirma-core/src/main/java/es/gob/afirma/core/misc/ZipSecurePaths.java`; `gh api repos/Soluciones-Alexendros/clienteafirma-alexendros/code-scanning/alerts?state=open` → ninguna alerta de zip slip.
 - [x] **Sincronización con el oficial registrada:** existe `docs/upstream-sync.md`.
 - [x] **Repositorio en la organización:** `gh repo view Soluciones-Alexendros/clienteafirma-alexendros` → responde.

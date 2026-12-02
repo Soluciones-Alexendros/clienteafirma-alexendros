@@ -67,6 +67,14 @@ jobs:
       - name: unit tests (core + crypto modules)
         run: make test
 
+      - name: Upload JaCoCo report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jacoco-afirma-core
+          path: dist/jacoco-afirma-core/
+          if-no-files-found: error
+          retention-days: 14
+
   community:
     name: community
     runs-on: ubuntu-latest
