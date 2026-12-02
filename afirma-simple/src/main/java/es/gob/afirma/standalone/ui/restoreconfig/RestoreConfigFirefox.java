@@ -67,8 +67,6 @@ final class RestoreConfigFirefox {
 			NSS_LINUX_CHROME_PATH,
 			NSS_LINUX_CHROMIUM_PATH
 	};
-	private static final String LINUX_CHROMIUM_PREFS_PATH = "/.config/chromium/Local State";//$NON-NLS-1$
-	private static final String LINUX_CHROME_PREFS_PATH = "/.config/google-chrome/Local State";//$NON-NLS-1$
 	private static String WINDOWS_MOZILLA_PATH;
 	private static String USERS_WINDOWS_PATH;
 
@@ -130,115 +128,6 @@ final class RestoreConfigFirefox {
 
 	private RestoreConfigFirefox() {
 		// No instanciable
-	}
-
-	/** Genera el script que elimina el warning al ejecutar Autofirma desde Chrome para LINUX.
-	 * En linux genera el script que hay que ejecutar para realizar la instalaci&oacute;n pero no lo ejecuta, de eso se encarga el instalador Debian.
-	 * @param targetDir Directorio de instalaci&oacute;n del sistema
-	 * @param userDir Directorio de usuario dentro del sistema operativo.
-	 * @param browserPath Directorio de configuraci&oacute;n de Chromium o Google Chrome.
-	 *  <ul>
-	 *   <li>En LINUX contiene el contenido del script a ejecutar.</li>
-	 * </ul> */
-	private static void createScriptsRemoveExecutionWarningInChrome(final File targetDir, final String userDir, final String browserPath) {
-		final String[] commandInstall = {
-				"sed", //$NON-NLS-1$
-				"s/\\\"protocol_handler\\\":{\\\"excluded_schemes\\\":{/\\\"protocol_handler\\\":{\\\"excluded_schemes\\\":{\\\"afirma\\\":false,/g", //$NON-NLS-1$
-				escapePath(userDir + browserPath),
-				">", //$NON-NLS-1$
-				escapePath(userDir + browserPath) + "1", //$NON-NLS-1$
-		};
-
-		final String[] commandUninstall = {
-				"sed", //$NON-NLS-1$
-				"s/\\\"afirma\\\":false,//g", //$NON-NLS-1$
-				escapePath(userDir + browserPath),
-				">", //$NON-NLS-1$
-				escapePath(userDir + browserPath) + "1", //$NON-NLS-1$
-		};
-
-		//Se reemplaza el fichero generado por el original
-		final String[] commandCopy = {
-				"\\cp", //$NON-NLS-1$
-				escapePath(userDir + browserPath) + "1", //$NON-NLS-1$
-				escapePath(userDir + browserPath),
-		};
-
-		// Generamos el script de instalacion y desistalacion
-		try {
-
-			final StringBuilder sb = new StringBuilder();
-			for (final String s : commandInstall) {
-				sb.append(s);
-				sb.append(' ');
-			}
-
-			final StringBuilder uninstall = new StringBuilder();
-			for (final String s : commandUninstall) {
-				uninstall.append(s);
-				uninstall.append(' ');
-			}
-			uninstall.append("\n"); //$NON-NLS-1$
-			sb.append("\n"); //$NON-NLS-1$
-
-			for (final String s : commandCopy) {
-				sb.append(s);
-				sb.append(' ');
-			}
-			for (final String s : commandCopy) {
-				uninstall.append(s);
-				uninstall.append(' ');
-			}
-			String path;
-			String uninstallPath;
-			sb.append("\n"); //$NON-NLS-1$
-			uninstall.append("\n"); //$NON-NLS-1$
-
-			// Obtenemos la ruta de los scripts
-			final Random r = new Random();
-			path = new File(targetDir,  LINUX_SCRIPT_NAME + r.nextInt() + ".sh").getAbsolutePath(); //$NON-NLS-1$
-			uninstallPath = new File(targetDir, LINUX_UNINSTALLSCRIPT_NAME + r.nextInt() + ".sh").getAbsolutePath(); //$NON-NLS-1$
-			final File installScript = new File(path);
-			final File uninstallScript = new File(uninstallPath);
-
-			try (
-					final FileOutputStream fout = new FileOutputStream(installScript, true);
-					final FileOutputStream foutUninstall = new FileOutputStream(
-							uninstallScript, true
-							);
-					) {
-				fout.write(sb.toString().getBytes());
-				foutUninstall.write(uninstall.toString().getBytes());
-			}
-		}
-		catch (final Exception e) {
-			LOGGER.severe(
-					"Excepcion en la creacion del script linux para la modificacion del fichero de protocolos de Google Chrome: " + e //$NON-NLS-1$
-					);
-		}
-
-	}
-
-	/** Genera el <i>script</i> que elimina el warning al ejecutar Autofirma desde Chrome para LINUX.
-	 * En Linux genera el <i>script</i> que hay que ejecutar para realizar la instalaci&oacute;n pero no lo ejecuta, de eso se encarga el instalador Debian.
-	 * @param targetDir Directorio de instalaci&oacute;n del sistema.
-	 * @param usersDirs Directorio donde estan las carpetas de los usuarios. */
-	static void removeAppExecutionWarningInChrome(final File targetDir, final List<String> usersDirs) {
-
-		for ( final String userDir : usersDirs) {
-			// Montamos el script de instalacion y desinstalacion que
-			// incluya el protocolo "afirma" en el fichero Local State
-			if ( Platform.OS.LINUX.equals(Platform.getOS()) ) {
-				final File fileChrome = new File(escapePath(userDir) + LINUX_CHROME_PREFS_PATH);
-				final File fileChromium = new File(escapePath(userDir) + LINUX_CHROMIUM_PREFS_PATH);
-				if( fileChrome.isFile() ) {
-					createScriptsRemoveExecutionWarningInChrome(targetDir, userDir, LINUX_CHROME_PREFS_PATH);
-				}
-				if ( fileChromium.isFile() ) {
-					createScriptsRemoveExecutionWarningInChrome(targetDir, userDir, LINUX_CHROMIUM_PREFS_PATH);
-				}
-			}
-		}
 	}
 
 	/** Instala el certificado en el almac&eacute;n del sistema de Linux (el usado por Chrome).
@@ -756,24 +645,6 @@ final class RestoreConfigFirefox {
 
 		}
 	}
-
-	 /**
-	  * Comprueba que el fichero {@code parentFile} es un directorio padre de la
-	  * ruta de {@code childFile}.
-	  * @param parentDir Directorio padre.
-	  * @param childFile Fichero/directorio hijo.
-	  * @return {@code true} cuando el directorio forma parte de la ruta de directorio,
-	  * {@code false} en caso contrario.
-	  * @throws IOException Cuando no se pueda canonizar el nombre de fichero hijo.
-	  */
-	 private static boolean isParent(final File parentDir, final File childFile) throws IOException {
-		 final File parent = parentDir.getCanonicalFile();
-		 final File child = childFile.getCanonicalFile();
-		 final String parentPath = parent.getPath();
-		 final String childPath = child.getPath();
-		 final String prefix = parentPath.endsWith(File.separator) ? parentPath : parentPath + File.separator;
-		 return childPath.equals(parentPath) || childPath.startsWith(prefix);
-	 }
 
 	/**
 	 * Obtiene los perfiles de usuarios de Firefox en Windows

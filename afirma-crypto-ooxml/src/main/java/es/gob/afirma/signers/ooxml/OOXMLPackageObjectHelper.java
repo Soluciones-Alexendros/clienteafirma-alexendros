@@ -63,7 +63,6 @@ final class OOXMLPackageObjectHelper {
     };
 
     private static final Set<String> EXCLUDED_RELATIONSHIPS = new HashSet<>(6);
-    private static final int THRESHOLD_FILE_SIZE = 1000000000; // 1 GB
     static {
     	EXCLUDED_RELATIONSHIPS.add("http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties"); //$NON-NLS-1$
     	EXCLUDED_RELATIONSHIPS.add("http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"); //$NON-NLS-1$

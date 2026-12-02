@@ -471,7 +471,6 @@ final class URLName {
 	 * @version 1.16, 10/23/99
 	 * @since JDK1.0 */
 	static BitSet dontNeedEncoding;
-	static final int CASE_DIFF = 'a' - 'A';
 
 	/* The list of characters that are not encoded have been determined by
 	 * referencing O'Reilly's "HTML: The Definitive Guide" (page 164). */

@@ -87,9 +87,6 @@ public final class ProtocolInvocationLauncher {
 	/** Par&aacute;metro de entrada con la versi&oacute;n del JavaScript de invocaci&oacute;n. */
 	private static final String JAVASCRIPT_VERSION_CODE_PARAM = "jvc"; //$NON-NLS-1$
 
-	/** Par&aacute;metro de entrada con la versi&oacute;n m&iacute;nima de aplicaci&oacute;n cliente solicitada. */
-	static final String MIN_REQUESTED_VERSION_PARAM = "mcv"; //$NON-NLS-1$
-
 	/**
 	 * Puerto a trav&eacute;s del que se realizar&aacute; la comunicaci&oacute;n por WebSocket
 	 * cuando no se indique ninguno.

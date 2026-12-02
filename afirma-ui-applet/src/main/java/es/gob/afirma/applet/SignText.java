@@ -74,14 +74,6 @@ final class SignText {
         return this.result;
     }
 
-    /** Establece si debe usarse CAdES en vez de CMS para la firma.
-     * @param useit
-     *        <code>true</code> para usar CAdES, <code>false</code> (por
-     *        defecto) para usar CMS */
-    void setUseCAdES(final boolean useit) {
-        this.useCAdES = useit;
-    }
-
     /** Firma una cadena de texto simulando el funcionamiento del m&eacute;todo
      * <code>[window.]crypto.signText(stringToSign, caOption, [caNameString1, [caNameString2, . . . ]])</code> de JavaScript en navegadores Mozilla /
      * Firefox.

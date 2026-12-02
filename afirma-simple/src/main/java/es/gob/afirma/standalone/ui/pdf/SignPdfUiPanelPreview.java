@@ -155,15 +155,7 @@ final class SignPdfUiPanelPreview extends JPanel implements KeyListener {
 	JTextField rubricImagePath;
 
 	private final JButton browseImageButton = new JButton(SignPdfUiMessages.getString("SignPdfUiPreview.38")); //$NON-NLS-1$
-	JButton getBrowseImageButton() {
-		return this.browseImageButton;
-	}
-
 	final JButton clearImageButton = new JButton(SignPdfUiMessages.getString("SignPdfUiPreview.40")); //$NON-NLS-1$
-	JButton getClearImageButton() {
-		return this.clearImageButton;
-	}
-
 	private Font font;
 	Font getViewFont() {
 		return this.font;
@@ -202,10 +194,6 @@ final class SignPdfUiPanelPreview extends JPanel implements KeyListener {
 	}
 
 	private final JCheckBox saveConfig = new JCheckBox(SignPdfUiMessages.getString("SignPdfUiPreview.33"), true); //$NON-NLS-1$
-	JCheckBox getSaveConfig() {
-		return this.saveConfig;
-	}
-
 	private final JButton okButton = new JButton(SignPdfUiMessages.getString("SignPdfUiPreview.5")); //$NON-NLS-1$
 	JButton getOkButton() {
 		return this.okButton;
@@ -234,9 +222,6 @@ final class SignPdfUiPanelPreview extends JPanel implements KeyListener {
 		STEP_TEXT_SIZE
 	);
 	JSpinner fontSizeSpinner = new JSpinner(this.sizeSpinnerModel);
-	JSpinner getSizeSpinner() {
-		return this.fontSizeSpinner;
-	}
 	int getSelectedSize() {
 		return ((Integer)this.fontSizeSpinner.getValue()).intValue();
 	}

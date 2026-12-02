@@ -34,7 +34,6 @@ import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 
 import es.gob.afirma.core.AOException;
-import es.gob.afirma.core.AOInvalidFormatException;
 import es.gob.afirma.core.misc.AOUtil;
 import es.gob.afirma.core.misc.Base64;
 import es.gob.afirma.core.signers.AOSignConstants;
@@ -639,13 +638,6 @@ final class EnveloperManager {
         return this.envelopedData = AOCMSEnveloper.addOriginator(envelop, this.ksConfigManager.getCertificateKeyEntry());
     }
 
-    /** Establece el sobre electr&oacute;nico con el que trabajamos.
-     * @param data
-     *        Sobre electr&oacute;nico. */
-    void setEnvelopedData(final byte[] data) {
-        this.envelopedData = data == null ? null : data.clone();
-    }
-
     /** Recupera el envoltorio CMS.
      * @return Envoltorio CMS. */
     byte[] getEnvelopedData() {
@@ -682,26 +674,5 @@ final class EnveloperManager {
      *        Valor asignado */
     void addUnsignedAttribute(final String oid, final byte[] value) {
         this.enveloper.addUnsignedAttribute(oid, value);
-    }
-
-    /** Recupera informaci&oacute;n de una estructura CMS.
-     * @param cmsEnvelop
-     *        Envoltorio CMS.
-     * @return Informaci&oacute;n en texto extra&iacute;da del envoltorio. */
-    static String getCMSInfo(final byte[] cmsEnvelop) {
-        String cmsInformation;
-        try {
-			cmsInformation = CMSInformation.getInformation(cmsEnvelop);
-        }
-        catch (final AOInvalidFormatException e) {
-            LOGGER.severe("Formato de dato no valido: " + e); //$NON-NLS-1$
-            return ""; //$NON-NLS-1$
-        }
-        catch (final Exception e) {
-        	e.printStackTrace();
-            LOGGER.severe("Error al obtener la informacion del objeto CMS: " + e); //$NON-NLS-1$
-            return ""; //$NON-NLS-1$
-        }
-        return cmsInformation;
     }
 }

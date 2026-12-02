@@ -85,10 +85,6 @@ final class JSecurePasswordLabel extends JLabel {
     transient JPanel parentPanel;
 
     final char[] pass;
-    char[] getPass() {
-        return this.pass;
-    }
-
     private final int maxChars;
     transient int passwordLength;
 

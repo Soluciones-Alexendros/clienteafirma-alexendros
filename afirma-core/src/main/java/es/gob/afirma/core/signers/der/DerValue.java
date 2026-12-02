@@ -207,8 +207,6 @@ public class DerValue {
         return (this.tag & 0x01f) == cntxtTag;
     }
 
-    boolean isPrivate()        { return (this.tag & 0x0c0) == 0x0c0; }
-
     /**
      * Returns true if the CONSTRUCTED bit is set in the type tag.
      * @return true if the CONSTRUCTED bit is set in the type tag.

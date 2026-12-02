@@ -29,7 +29,6 @@ import java.awt.Insets;
 import java.awt.dnd.DnDConstants;
 import java.awt.dnd.DropTarget;
 import java.io.File;
-import java.io.FileFilter;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -1119,16 +1118,4 @@ public final class SignPanel extends JPanel implements LoadDataFileListener, Sig
 	    	return (JPanel) this.filePanel.getViewport().getView();
 	    }
 	}
-
-     /**
-      * Filtro de ficheros que s&oacute;lo admite ficheros (no directorios)
-      * con permisos de lectura.
-      */
-     static class OnlyFileFilter implements FileFilter {
- 		@Override
- 		public boolean accept(final File pathname) {
- 			return pathname.isFile() && pathname.canRead();
- 		}
-
-     }
 }

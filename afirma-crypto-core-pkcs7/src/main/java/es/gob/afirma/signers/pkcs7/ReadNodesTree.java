@@ -48,28 +48,11 @@ public final class ReadNodesTree {
 
     private static final Logger LOGGER = Logger.getLogger("es.gob.afirma"); //$NON-NLS-1$
 
-    private String stringRetorn = ""; //$NON-NLS-1$
     private AOTreeNode rama;
     private AOTreeNode rama2;
     private int seleccionados[];
     private final List<String> lista = new ArrayList<>();
     private final List<X509Certificate[]> listaCert = new ArrayList<>();
-
-    int[] getSeleccionados() {
-        return this.seleccionados != null ? this.seleccionados.clone() : null;
-    }
-
-    void setSeleccionados(final int[] seleccionados) {
-        this.seleccionados = seleccionados.clone();
-    }
-
-    String getStringRetorn() {
-        return this.stringRetorn;
-    }
-
-    void setStringRetorn(final String stringRetorn) {
-        this.stringRetorn = stringRetorn;
-    }
 
     /** Genera el &aacute;rbol que representa las firmas.
      * @param data

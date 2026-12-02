@@ -3269,27 +3269,6 @@ public final class SignApplet extends JApplet implements EntryPointsCrypto, Entr
 		this.ksConfigManager.setShowExpiratedCertificates(showExpiratedCerts);
 	}
 
-	/** Muestra un di&aacute;logo pidiendo confirmaci&oacute;n para la firma de
-	 * los datos representados por un hash en base 64. La entrada de datos para
-	 * la operaci&oacute;n de firma, cofirma o contrafirma debe ser
-	 * v&aacute;lida.
-	 * @return <code>true</code> cuando se confirma la operaci&oacute;n <code>false</code> en caso contrario. */
-	boolean showHashMessage() {
-		final String digestAlgo = AOSignConstants.getDigestAlgorithmName(this.sigAlgo);
-		final String hashData = this.getHexDigestData(digestAlgo);
-
-		// Mostramos el mensaje informando del hash de los datos o, en caso de
-		// no haber podido calcularlo,
-		// lo informamos.
-		return AOUIFactory.OK_OPTION == AOUIFactory.showConfirmDialog(
-			this,
-			hashData != null ? AppletMessages.getString("SignApplet.655") + CR + digestAlgo + ": " + hashData : AppletMessages.getString("SignApplet.657"), //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
-			AppletMessages.getString("SignApplet.658"), //$NON-NLS-1$
-			AOUIFactory.OK_CANCEL_OPTION,
-			AOUIFactory.WARNING_MESSAGE
-		);
-	}
-
 	/** {@inheritDoc} */
 	@Override
 	public boolean addSignedAttribute(final String oid, final String value) {
@@ -3783,73 +3762,6 @@ public final class SignApplet extends JApplet implements EntryPointsCrypto, Entr
 			}
 		}
 		return this.ksConfigManager.getCertificateKeyEntry();
-	}
-
-	/** Recupera la huella digital en hexadecimal de los datos de entrada del applet para
-	 * firma.
-	 * @param algorithm Algoritmo de huella digital a usar.
-	 * @return Hash en hexadecimal formateado o <code>null</code> si no se
-	 *         introdujeron o no pudieron leerse los datos. */
-	private String getHexDigestData(final String algorithm) {
-
-		byte[] hashData = null;
-		// Si estamos firmando datos o si es una firma de hash implicita
-		// (contamos con los datos)
-		if (this.data != null && (this.hash == null || this.sigMode == AOSignConstants.SIGN_MODE_IMPLICIT)) {
-			try {
-				hashData = CryptoUtils.getMessageDigest(this.data, algorithm);
-			}
-			catch (final Exception e) {
-				hashData = null;
-			}
-		}
-		// Si estamos firmando un fichero
-		else if (this.fileUri != null) {
-			try {
-				hashData = CryptoUtils.getMessageDigest(AOUtil.getDataFromInputStream(AOUtil.loadFile(AOUtil.createURI(this.fileUri))), algorithm);
-			}
-			catch (final Exception e) {
-				hashData = null;
-			}
-		}
-		// Si estamos firmando un hash en modo explicito (el caso de modo
-		// implicito ya se trato)
-		else if (this.hash != null) {
-			hashData = this.hash;
-		}
-		// Si no se esta firmando nada de lo anterior (que deberia abarcar todos
-		// los casos de firmar y cofirma)
-		// comprobamos si se ha introducido la informacion de una firma
-		// electronica (caso unicamente de
-		// contrafirma ya que la cofirma debe mostrar la informacion de los
-		// datos, no de la firma ya existente).
-		// Comprobamos si se ha introducido la firma directamente
-		else if (this.signData != null) {
-			try {
-				hashData = CryptoUtils.getMessageDigest(this.signData, algorithm);
-			}
-			catch (final Exception e) {
-				hashData = null;
-			}
-		}
-		// Comprobamos si se ha introducido la localizacion de la firma
-		else if (this.electronicSignatureFile != null) {
-			try {
-				hashData =
-					CryptoUtils.getMessageDigest(AOUtil.getDataFromInputStream(AOUtil.loadFile(this.electronicSignatureFile)),
-							algorithm);
-			}
-			catch (final Exception e) {
-				hashData = null;
-			}
-		}
-
-		if (hashData == null) {
-			LOGGER.severe("No se han indicado o no se han podido leer los datos para el calculo de la huella digital"); //$NON-NLS-1$
-			return null;
-		}
-
-		return AOUtil.hexify(hashData, ":"); //$NON-NLS-1$
 	}
 
 	/**

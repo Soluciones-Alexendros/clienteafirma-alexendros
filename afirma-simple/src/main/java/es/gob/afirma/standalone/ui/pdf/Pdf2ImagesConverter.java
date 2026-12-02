@@ -23,23 +23,6 @@ import org.apache.pdfbox.rendering.PDFRenderer;
  * @author Tom&aacute;s Garc&iacute;a-Mer&aacute;s. */
 final class Pdf2ImagesConverter {
 
-	/** Devuelve un listado con las miniaturas de todas las p&aacute;ginas del PDF.
-	 * @param inPdf Documento PDF.
-	 * @return Listado de im&aacute;genes.
-	 * @throws IOException Cuando falla la carga del documento como PDF o
-	 * la generaci&oacute;n de las im&aacute;genes. */
-	static List<BufferedImage> pdf2Images(final byte[] inPdf) throws IOException {
-		List<BufferedImage> pagesAsImages;
-		try (final PDDocument document = PDDocument.load(new ByteArrayInputStream(inPdf))) {
-			final PDFRenderer pdfRenderer = new PDFRenderer(document);
-			pagesAsImages = new ArrayList<>(document.getNumberOfPages());
-			for (int i = 0; i < document.getNumberOfPages(); i++) {
-				pagesAsImages.add(pdfRenderer.renderImageWithDPI(i, 75, ImageType.RGB));
-			}
-        }
-        return pagesAsImages;
-	}
-
 	/**
 	 * Devuelve un listado con las miniaturas de las p&aacute;ginas que podemos
 	 * necesitar del PDF. Estas son las primeras, las &uacute;ltimas y las del entorno

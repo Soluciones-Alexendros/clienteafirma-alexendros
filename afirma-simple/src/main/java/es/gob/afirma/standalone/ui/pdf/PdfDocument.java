@@ -26,12 +26,6 @@ final class PdfDocument {
 		}
 	}
 
-	/** Obtiene el PDF.
-	 * @return Contenido del PDF. */
-	byte[] getBytesPdf() {
-		return this.bytesPdf;
-	}
-
 	/** Establece el PDF.
 	 * @param inPdf Contenido del PDF. */
 	void setBytesPdf( final byte[] inPdf) {

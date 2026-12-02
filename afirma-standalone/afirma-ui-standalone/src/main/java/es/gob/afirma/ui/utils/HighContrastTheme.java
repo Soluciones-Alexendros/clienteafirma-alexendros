@@ -43,12 +43,6 @@ public class HighContrastTheme extends MetalTheme {
         return this.controlFont;
     }
 
-    /** TODO: Should this be getTextHighlightColor?
-     * @return */
-    final FontUIResource getEmphasisTextFont() {
-        return this.windowTitleFont;
-    }
-
     /** Devuelve el color a mostrar cuando un elemento tiene el foco */
     @Override
     public final ColorUIResource getFocusColor() {

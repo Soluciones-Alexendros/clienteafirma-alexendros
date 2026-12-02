@@ -370,29 +370,6 @@ public final class CheckHashDirDialog extends JDialog implements KeyListener {
 		c.add(panel, gbc);
 	}
 
-	/** Comprueba que las huellas digitales generadas para el directorio sean
-	 * iguales que las almacenadas en el XML generado.
-	 * @param file Directorio a comparar.
-	 * @param expectedFileHash Fichero con el XML que almacena todas las huellas
-	 *        digitales
-	 *        del directorio.
-	 * @param alg Algoritmo de huella con el que fueron generadas las huellas del XML.
-	 * @return Si se ha podido realizar la comprobaci&oacute;n entre el fichero
-	 *         seleccionado y la huella digital.
-	 * @throws IOException Error al abrir o cerrar el fichero seleccionado.
-	 * @throws NoSuchAlgorithmException Si no se soporta el algoritmo de huella.
-	 * @throws FileNotFoundException Si el fichero seleccionado no
-	 *                               existe. */
-	static boolean checkFileHash(final Path file,
-			                     final byte[] expectedFileHash,
-			                     final String alg) throws FileNotFoundException,
-			                                              NoSuchAlgorithmException,
-			                                              IOException {
-
-		final byte[] newHash = HashUtil.getFileHash(alg, file);
-		return Arrays.equals(newHash, expectedFileHash);
-	}
-
 	/**
 	 * Analiza el fichero para identificar si se trata de alguno de los formatos soportados
 	 * de documentos de hashes y comprueba que los hashes de los ficheros del directorio
