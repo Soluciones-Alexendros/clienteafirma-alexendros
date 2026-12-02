@@ -42,12 +42,6 @@ final class AOSigPolicyQualifierInfo implements ASN1Encodable {
         this.sigQualifier = new DERIA5String(cps);
     }
 
-    /** Devuelve el identificador de la estancia.
-     * @return El identificador. */
-    ASN1ObjectIdentifier getSigPolicyQualifierId() {
-        return this.sigPolicyQualifierId;
-    }
-
     /** Devuelve el Calificador de la estancia.
      * @return el Calificador. */
     ASN1Encodable getSigQualifier() {

@@ -141,10 +141,6 @@ final class Opciones extends JAccessibilityDialog {
     	return this.aceptar;
     }
 
-    boolean isAplicar(){
-    	return this.aplicar;
-    }
-
  // Panel inferior
     private final JPanel bottomPanel = new JPanel(new GridBagLayout());
 

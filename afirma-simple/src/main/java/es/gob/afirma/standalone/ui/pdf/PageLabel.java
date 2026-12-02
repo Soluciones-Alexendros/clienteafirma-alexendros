@@ -48,10 +48,6 @@ final class PageLabel extends JLabel {
     void setSelectionBounds(final Rectangle r) {
     	this.selectionBounds = r;
     }
-    Rectangle getSelectionBounds() {
-    	return this.selectionBounds = null;
-    }
-
     private Point clickPoint;
     Point getClickPoint() {
     	return this.clickPoint;

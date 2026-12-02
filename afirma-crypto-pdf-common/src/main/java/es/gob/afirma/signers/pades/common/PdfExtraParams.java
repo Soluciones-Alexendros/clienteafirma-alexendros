@@ -669,64 +669,6 @@ public final class PdfExtraParams {
 	static final String TSA_PWD_KEY = "tsaPwd";//$NON-NLS-1$
 
 	/**
-	 * OID de la extensi&oacute;n a a&ntilde;adir a la petici&oacute;n al servidor
-	 * de sello de tiempo (opcional). Solo se permite indicar una extensi&oacute;n.
-	 */
-	static final String TSA_EXTENSION_OID = "tsaExtensionOid";//$NON-NLS-1$
-
-	/**
-	 * Valor, en binario convertido a Base64, de la extensi&oacute;n a a&ntilde;adir
-	 * a la petici&oacute;n al servidor de sello de tiempo. Se ignora si no se ha
-	 * establecido adem&aacute;s <code>tsaUsr</code>.
-	 */
-	static final String TSA_EXTENSION_VALUE_BASE64 = "tsaExtensionValueBase64";//$NON-NLS-1$
-
-	/**
-	 * Indica si la extensi&oacute;n indicada en <code>tsaExtensionOid</code> es
-	 * cr&iacute;tica (valor <code>true</code>) o no (valor <code>false</code>). Se
-	 * ignora si no se ha establecido adem&aacute;s <code>tsaUsr</code>.
-	 */
-	static final String TSA_EXTENSION_CRITICAL = "tsaExtensionCritical";//$NON-NLS-1$
-
-	/**
-	 * Almac&eacute;n de claves codificado en Base64 que contiene el certificado SSL
-	 * cliente que pedir&aacute; la TSA al establecer la conexi&oacute;n HTTPS.
-	 */
-	static final String TSA_SSL_KEYSTORE = "tsaSslKeyStore";//$NON-NLS-1$
-
-	/**
-	 * Contrase&ntilde;a del almac&eacute;n de claves que contiene el certificado
-	 * SSL cliente para las conexiones HTTPS.
-	 */
-	static final String TSA_SSL_KEYSTORE_PASSWORD_PARAM = "tsaSslKeyStorePassword";//$NON-NLS-1$
-
-	/**
-	 * Tipo del almac&eacute;n de claves que contiene el certificado SSL cliente
-	 * para las conexiones HTTPS.<br>
-	 * El formato <code>JKS</code> puede no funcionar adecuadamente en Android.
-	 */
-	static final String TSA_SSL_KEYSTORE_TYPE = "tsaSslKeyStoreType";//$NON-NLS-1$
-
-	/**
-	 * Almac&eacute;n de confianza en base64 que contiene los certificados emisores
-	 * de confianza del certificado SSL de la TSA.
-	 */
-	static final String TSA_SSL_TRUST_STORE = "tsaSslTrustStore";//$NON-NLS-1$
-
-	/**
-	 * Contrase&ntilde;a del almac&eacute;n de confianza que contiene los
-	 * certificados emisores del certificado SSL de la TSA.
-	 */
-	static final String TSA_SSL_TRUST_STORE_PASSWORD_PARAM = "tsaSslTrustStorePassword";//$NON-NLS-1$
-
-	/**
-	 * Tipo del almac&eacute;n de confianza que contiene los certificados emisores
-	 * del certificado SSL de la TSA.<br>
-	 * El formato <code>JKS</code> puede no funcionar adecuadamente en Android.
-	 */
-	static final String TSA_SSL_TRUST_STORE_TYPE = "tsaSslTrustStoreType";//$NON-NLS-1$
-
-	/**
 	 * Si se indica a <code>true</code> se utilizar&aacute; SigningCertificateV2, si
 	 * se indica cualquier otra cosa SigningCertificateV1. Si no se indica nada, se
 	 * utilizar&aacute; V1 para las firmas SHA1 y V2 para el resto (propiedad

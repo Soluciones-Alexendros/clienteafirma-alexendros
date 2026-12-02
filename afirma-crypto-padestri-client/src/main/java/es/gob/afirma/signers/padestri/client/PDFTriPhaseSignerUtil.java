@@ -81,7 +81,6 @@ final class PDFTriPhaseSignerUtil {
 	private static final String PARAMETER_NAME_CERT = "cert"; //$NON-NLS-1$
 	private static final String PARAMETER_NAME_EXTRA_PARAM = "params"; //$NON-NLS-1$
 	private static final String PARAMETER_NAME_SESSION_DATA = "session"; //$NON-NLS-1$
-	private static final String PARAMETER_SERVICE_TIMEOUT = "servicetimeout"; //$NON-NLS-1$
 
 	private static final String PADES_FORMAT = "pades"; //$NON-NLS-1$
 

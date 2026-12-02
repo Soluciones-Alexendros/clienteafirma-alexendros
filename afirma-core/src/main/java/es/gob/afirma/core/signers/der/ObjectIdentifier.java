@@ -573,25 +573,6 @@ class ObjectIdentifier implements Serializable
     }
 
     /**
-     * Repack from NUB 7 to NUB 8, remove all unnecessary 0
-     * headings, and paste it into an existing byte array.
-     * @param out the existing array to be pasted into
-     * @param ooffset the starting position to paste
-     * @return the number of bytes pasted
-     */
-    private static int pack8(final byte[] in, final int ioffset, final int ilength, final byte[] out, final int ooffset) {
-        final byte[] pack = pack(in, ioffset, ilength, 7, 8);
-        int firstNonZero = pack.length-1;   // paste at least one byte
-        for (int i=pack.length-2; i>=0; i--) {
-            if (pack[i] != 0) {
-                firstNonZero = i;
-            }
-        }
-        System.arraycopy(pack, firstNonZero, out, ooffset, pack.length-firstNonZero);
-        return pack.length-firstNonZero;
-    }
-
-    /**
      * Pack the int into a OID sub-identifier DER encoding
      */
     private static int pack7Oid(final int input, final byte[] out, final int ooffset) {

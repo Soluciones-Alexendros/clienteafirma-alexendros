@@ -33,19 +33,6 @@ final class BatchServerUtil {
 		);
 	}
 
-	static byte[] getSignBatchConfig(final byte[] batchAsUrlSafeBase64) throws IOException {
-		if (batchAsUrlSafeBase64 == null) {
-			throw new IllegalArgumentException(
-				"La definicion de lote no puede ser nula" //$NON-NLS-1$
-			);
-		}
-		final byte[] batch = Base64.isBase64(batchAsUrlSafeBase64) ?
-			Base64.decode(batchAsUrlSafeBase64, 0, batchAsUrlSafeBase64.length, true) :
-				batchAsUrlSafeBase64;
-
-		return batch;
-	}
-
 	static TriphaseData getTriphaseDataFromJSON(final byte[] triphaseDataAsUrlSafeBase64) throws IOException {
 		return TriphaseDataParser.parseFromJSON(
 			Base64.decode(triphaseDataAsUrlSafeBase64, 0, triphaseDataAsUrlSafeBase64.length, true)

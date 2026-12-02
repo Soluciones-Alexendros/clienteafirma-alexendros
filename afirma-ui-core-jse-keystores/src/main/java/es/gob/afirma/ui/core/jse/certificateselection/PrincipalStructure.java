@@ -52,12 +52,6 @@ public class PrincipalStructure {
 	/** RDN pseudonym. */
 	static final String PSEUDONYM = "2.5.4.65"; //$NON-NLS-1$
 
-	/** RDN organizationUnit. */
-	static final String ORGANIZATION_IDENTIFIER = "2.5.4.97"; //$NON-NLS-1$
-
-	/** RDN description. */
-	static final String DESCRIPTION = "2.5.4.13"; //$NON-NLS-1$
-
 	private final String principal;
 
 	public PrincipalStructure(final X500Principal x500Principal) {

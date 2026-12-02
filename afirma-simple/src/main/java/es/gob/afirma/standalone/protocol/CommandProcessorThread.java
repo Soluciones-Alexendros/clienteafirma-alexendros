@@ -38,8 +38,6 @@ class CommandProcessorThread extends Thread {
 	/** N&uacute;mero m&aacute;ximo de intentos de lectura consecutivos en el <i>buffer</i> sin que se encuentren datos. */
 	private static final int MAX_READING_BUFFER_TRIES = 10;
 
-	private static final ProtocolVersion MIN_PROTOCOL_VERSION = ProtocolVersion.getInstance(ProtocolVersion.VERSION_3);
-
 	private static final String MEMORY_ERROR = "MEMORY_ERROR";//$NON-NLS-1$
 	// ip locales para que no nos vengan peticiones externas
 	private static final String LOCALHOST = "localhost"; //$NON-NLS-1$

@@ -1,7 +1,5 @@
 package es.gob.afirma.standalone.configurator.common.xmlwise;
 
-import java.io.Closeable;
-import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -45,25 +43,6 @@ public final class Plist
 	private static final char[] BASE64_CHARS = BASE64_STRING.toCharArray();
 	private static DateFormat m_dateFormat = null;
 	private static Map<Class<?>, ElementType> m_simpleTypes = null;
-
-	/**
-	 * Utility method to close a closeable.
-	 *
-	 * @param closeable or null.
-	 */
-	static void silentlyClose(final Closeable closeable)
-	{
-		try
-			{
-				if (closeable != null) {
-					closeable.close();
-				}
-		}
-		catch (final IOException e)
-		{
-			// Ignore
-		}
-	}
 
 	/**
 	 * Create a nested {@code map<String, Object>} from a plist xml using the default mapping.

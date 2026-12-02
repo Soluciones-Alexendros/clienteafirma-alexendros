@@ -187,41 +187,6 @@ final class CipherManager {
         return this.cipherConfig;
     }
 
-    /** Recupera el alias configurado del almac&eacute;n de claves de cifrado.
-     * @return Alias configurado. */
-    String getCipherKeyAlias() {
-        return this.cipherKeyAlias;
-    }
-
-    /** Establece el alias de la clave del almac&eacute;n de claves de cifrado
-     * que se desea utilizar.
-     * @param cipherKeyAlias
-     *        Alias de la clave. */
-    void setCipherKeyAlias(final String cipherKeyAlias) {
-        this.cipherKeyAlias = cipherKeyAlias;
-    }
-
-    /** Recupera la contrase&ntilde;a configurada para el almac&eacute;n de
-     * claves.
-     * @return Contrase&ntilde;a configurada. */
-    char[] getCipherKeystorePass() {
-        return this.cipherKeystorePass == null ? null : this.cipherKeystorePass.clone();
-    }
-
-    /** Establece la contrase&ntilde;a para la apertura del almac&eacute;n de
-     * claves.
-     * @param cipherKeystorePass Contrase&ntilde;a del almac&eacute;n. */
-    void setCipherKeystorePass(final char[] cipherKeystorePass) {
-        this.cipherKeystorePass = cipherKeystorePass == null ? null : cipherKeystorePass.clone();
-    }
-
-    /** Indica si est&aacute; habilitado el almac&eacute;n de claves de cifrado
-     * para el guardado de claves.
-     * @return Devuelve {@code true} si est&aacute;a habilitado, {@code false} en caso contrario. */
-    boolean isUseCipherKeyStore() {
-        return this.useCipherKeyStore;
-    }
-
     /** Establece si debe utilizarse el almac&eacute;n de claves de cifrado para
      * el guardado de las nuevas claves generadas.
      * @param useCipherKeyStore

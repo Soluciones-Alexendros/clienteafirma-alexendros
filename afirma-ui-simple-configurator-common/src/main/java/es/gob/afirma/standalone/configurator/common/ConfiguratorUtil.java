@@ -87,24 +87,6 @@ public final class ConfiguratorUtil {
 		}
 	}
 
-	/**
-	 * Comprueba que el fichero {@code parentFile} es un directorio padre de la
-	 * ruta de {@code childFile}.
-	 * @param parentDir Directorio padre.
-	 * @param childFile Fichero/directorio hijo.
-	 * @return {@code true} cuando el directorio forma parte de la ruta de directorio,
-	 * {@code false} en caso contrario.
-	 * @throws IOException Cuando no se pueda canonizar el nombre de fichero hijo.
-	 */
-	private static boolean isParent(final File parentDir, final File childFile) throws IOException {
-		final File parent = parentDir.getCanonicalFile();
-		final File child = childFile.getCanonicalFile();
-		final String parentPath = parent.getPath();
-		final String childPath = child.getPath();
-		final String prefix = parentPath.endsWith(File.separator) ? parentPath : parentPath + File.separator;
-		return childPath.equals(parentPath) || childPath.startsWith(prefix);
-	}
-
 	/** Elimina un directorio con todo su contenido.
 	 * @param targetDir Directorio a eliminar. */
 	public static void deleteDir(final File targetDir) {

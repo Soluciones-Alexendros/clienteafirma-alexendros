@@ -145,10 +145,6 @@ final class SignPanelSignTask extends SwingWorker<Void, Void> {
         return null;
     }
 
-	CommonWaitDialog getWaitDialog() {
-		return this.waitDialog;
-	}
-
 	@Override
 	protected void done() {
 		if (this.signExecutor != null) {
@@ -851,23 +847,6 @@ final class SignPanelSignTask extends SwingWorker<Void, Void> {
 			JOptionPane.ERROR_MESSAGE,
 			t
 		);
-    }
-
-    /** Muestra un di&aacute;logo para indicar al usuario que se ha encontrado una dificultad durante
-     * la operaci&oacute;n y consultarle si desea continuar o no con ella.
-     * @param parent Componente padre.
-     * @param message Mensaje de advertencia.
-     * @return Si el usuario acepto el di&aacute;logo.
-     */
-    static boolean showConfirmRequest(final Component parent, final String message) {
-		final int response = AOUIFactory.showConfirmDialog(
-			parent,
-			message,
-			SimpleAfirmaMessages.getString("SimpleAfirma.8"), //$NON-NLS-1$
-			JOptionPane.YES_NO_OPTION,
-			JOptionPane.WARNING_MESSAGE
-		);
-		return response == JOptionPane.YES_OPTION;
     }
 
     private static byte[] pluginsPreProcess(final byte[] data, final String format) {

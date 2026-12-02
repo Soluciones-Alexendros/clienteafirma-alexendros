@@ -33,7 +33,6 @@ import javax.naming.NamingException;
 import javax.naming.OperationNotSupportedException;
 import javax.naming.directory.Attribute;
 import javax.naming.directory.Attributes;
-import javax.naming.directory.BasicAttributes;
 import javax.naming.directory.InvalidSearchFilterException;
 
 /** A class for parsing LDAP search filters (defined in RFC 1960, 2254).
@@ -595,29 +594,6 @@ final class SearchFilter implements AttrFilter {
 		}
 
         return answer.toString();
-    }
-
-    /** Returns an Attributes instance containing only attributeIDs given in
-     * "attributeIDs" whose values come from the given DSContext.
-     * @param originals Original attributes.
-     * @param attrIDs Attribute identifiers.
-     * @return Attributes instance containing only given attributeIDs. */
-    static Attributes selectAttributes(final Attributes originals, final String[] attrIDs) {
-
-        if (attrIDs == null) {
-			return originals;
-		}
-
-        final Attributes result = new BasicAttributes();
-
-        for (final String attrID : attrIDs) {
-            final Attribute attr = originals.get(attrID);
-            if(attr != null) {
-                result.put(attr);
-            }
-        }
-
-        return result;
     }
 
 }

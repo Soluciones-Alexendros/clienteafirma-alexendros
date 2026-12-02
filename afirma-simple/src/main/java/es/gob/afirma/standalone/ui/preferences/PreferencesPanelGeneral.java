@@ -58,10 +58,6 @@ final class PreferencesPanelGeneral extends JScrollPane {
 
 	private final PreferencesPanel preferencesPanel;
 
-	PreferencesPanel getPrefPanel() {
-		return this.preferencesPanel;
-	}
-
 	private final JComboBox<String> signatureAlgorithms = new JComboBox<>();
 
 	private final JCheckBox avoidAskForClose = new JCheckBox(SimpleAfirmaMessages.getString("PreferencesPanel.36")); //$NON-NLS-1$

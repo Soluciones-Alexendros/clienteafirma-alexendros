@@ -492,13 +492,6 @@ public class AOCMSMultiEnveloper {
         this.signatureAlgorithm = algorithm == null ? AOSignConstants.DEFAULT_SIGN_ALGO : algorithm;
     }
 
-    /** Establece la clave privada del remitente del envoltorio.
-     * @param originatorKe
-     *        Clave del remitente. */
-    void setOriginatorKe(final PrivateKeyEntry originatorKe) {
-        this.configuredKe = originatorKe;
-    }
-
     /** Establece la contrase&ntilde;a o clave para la encriptaci&oacute;n de los
      * datos.
      * @param keyPass
@@ -512,12 +505,6 @@ public class AOCMSMultiEnveloper {
      * @return Cadena de texto identificativa para el algoritmo de firma */
     String getSignatureAlgorithm() {
         return this.signatureAlgorithm;
-    }
-
-    /** Recupera la clave privada del remitente del envoltorio.
-     * @return Clave del remitente. */
-    PrivateKeyEntry getOriginatorKe() {
-        return this.configuredKe;
     }
 
     /** Recupera la clave o contrascontrase&ntilde;a para la encriptaci&oacute;n
