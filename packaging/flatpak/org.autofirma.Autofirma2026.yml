@@ -22,7 +22,7 @@ modules:
       - install -D autofirma.sh /app/bin/autofirma
     sources:
       - type: file
-        path: ../../clienteafirma/afirma-simple/target/autofirma.jar
+        path: ../../afirma-simple/target/autofirma.jar
         dest-filename: autofirma.jar
       - type: script
         dest-filename: autofirma.sh
