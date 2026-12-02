@@ -495,7 +495,7 @@ final class PreferencesPanelGeneral extends JScrollPane {
 			SimpleAfirmaMessages.getString("PreferencesPanel.174") //$NON-NLS-1$
 		);
 		this.secureConnections.getAccessibleContext().setAccessibleName(
-				SimpleAfirmaMessages.getString("PreferencesPanel.182") //$NON-NLS-1$
+				SimpleAfirmaMessages.getString("PreferencesPanel.173") //$NON-NLS-1$
 		);
 		this.secureConnections.getAccessibleContext().setAccessibleDescription(
 			SimpleAfirmaMessages.getString("PreferencesPanel.174") //$NON-NLS-1$
