@@ -22,7 +22,8 @@
 | T-MONO | Absorber Autofirma-2026 como monorepo | `make validate` + MVP + gates 360 | PR [#5](https://github.com/Alexendros/clienteafirma/pull/5) |
 | T-F0…T-F6, T-F8, T-F9 | Fases de programa (salvo a11y Orca) | Ver ESTADO-FASES | Docs + scripts en árbol |
 | T-A11Y | Nombres accesibles (cert list, PIN, confirm) | Mergeado + CI verde | Rama `a11y/signing-flows` |
-| T-TLS | `strictSslChecks` activado por defecto | El código de `master` lo deja a verdadero | Issue [#92](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/92). La casilla de Preferencias sigue en [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181) |
+| T-TLS | `strictSslChecks` activado por defecto | El código de `master` lo deja a verdadero | Issue [#92](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/92) |
+| T-PREFS | Casilla de SSL estricto en Preferencias | `rg -l strictSsl afirma-simple` encuentra la casilla y el test | [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181). No se fusiona `prefs/strict-ssl` |
 | T-ORG | Repo transferido a `Soluciones-Alexendros/clienteafirma-alexendros` | Remoto canónico = nueva URL | Transfer completada |
 | T-RELEASE | Release v1.9.1-autofirma-alexendros publicado | Tag con DEB, JAR y `SHA256SUMS` | GitHub Release v1.9.1-autofirma-alexendros |
 | T-PACK-DEB | DEB, JAR y checksums publicados | Esos tres ficheros están en la release 1.9.1 | Assets de `v1.9.1-autofirma-alexendros` |
@@ -41,7 +42,6 @@
 | ID | Tarea | Criterio | Notas |
 |----|-------|----------|-------|
 | T-ORCA | Sesión real con Orca en los 3 flujos | Informe F7 con fecha, persona y resultado | [#180](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/180). No bloquea el merge |
-| T-PREFS | Casilla de SSL estricto en Preferencias | Casilla rehecha sobre `master` | [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181). No se fusiona `prefs/strict-ssl` |
 | T-JACOCO | Publicar el informe JaCoCo en CI | Un job sube el informe | [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182) |
 | T-RPM-FLATPAK | RPM y Flatpak en una release | Esos dos ficheros aparecen en los assets | [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183). AppImage y `.asc` ya están en el borrador 1.9.2 |
 | T-OPENPDF | Coordinar PAdES con `openpdf-afirma` | Enlace público y sin fork paralelo | [#185](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/185). F10 AF2026-4 |
