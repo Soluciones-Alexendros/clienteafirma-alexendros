@@ -339,6 +339,7 @@
 				<module>afirma-crypto-xadestri-client</module>
 				<module>afirma-crypto-padestri-client</module>
 				<module>afirma-crypto-batch-client</module>
+				<module>afirma-crypto-cipher2</module>
 				<module>afirma-keystores-filters</module>
 				<module>afirma-keystores-mozilla</module>
 				<module>afirma-keystores-jmulticard-ui</module>
