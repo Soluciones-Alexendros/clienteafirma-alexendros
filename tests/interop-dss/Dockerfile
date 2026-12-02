@@ -22,12 +22,17 @@ LABEL org.opencontainers.image.title="interop-dss-validator" \
       org.opencontainers.image.source="https://github.com/Soluciones-Alexendros/clienteafirma-alexendros" \
       org.opencontainers.image.licenses="GPL-2.0-or-later"
 
-# Usuario sin privilegios. Antes, libfontenc al menos en 1.1.10-r0.
+# Usuario sin privilegios. Se suben los paquetes con corrección publicada:
+# libfontenc >= 1.1.10-r0 (CVE-2026-109908) y openssl 3.5.9-r2 (CVE-2026-124709).
 RUN set -eu \
- && apk add --no-cache --upgrade libfontenc \
- && ver="$(apk info -e -v libfontenc | sed 's/^libfontenc-//')" \
- && case "$ver" in \
-      1.1.[0-9]|1.1.[0-9]-*) echo "libfontenc ${ver} sigue por debajo de 1.1.10" >&2; exit 1 ;; \
+ && apk add --no-cache --upgrade libfontenc libcrypto3 libssl3 openssl \
+ && fontenc="$(apk info -e -v libfontenc | sed 's/^libfontenc-//')" \
+ && case "$fontenc" in \
+      1.1.[0-9]|1.1.[0-9]-*) echo "libfontenc ${fontenc} sigue por debajo de 1.1.10" >&2; exit 1 ;; \
+    esac \
+ && ssl="$(apk info -e -v libssl3 | sed 's/^libssl3-//')" \
+ && case "$ssl" in \
+      3.5.9-r0|3.5.9-r1) echo "libssl3 ${ssl} sigue por debajo de 3.5.9-r2" >&2; exit 1 ;; \
     esac \
  && addgroup -S -g 10001 app && adduser -S -u 10001 -G app -H -s /sbin/nologin app
 
