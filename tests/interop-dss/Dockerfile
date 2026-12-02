@@ -14,15 +14,22 @@ RUN mvn -B -q -DskipTests package && \
     cp target/interop-dss-validator.jar /src/app.jar
 
 # ---- runtime ----
-FROM eclipse-temurin:17-jre-alpine@sha256:5c658c46ee58c35b00394b0ccd9c52dc76f34e66ad7bc426de7be8a466a20431
+# linux/amd64. La base anterior (sha256:5c658c46…) traía libfontenc 1.1.9-r0 (CVE-2026-109908).
+FROM eclipse-temurin:17-jre-alpine@sha256:0e5c2d4d99462c0f26e29af1c22e20ff766934fceac545ffe65d1a73dd0d723c
 
 LABEL org.opencontainers.image.title="interop-dss-validator" \
       org.opencontainers.image.description="Validador de firmas con EU DSS para el gate de interoperabilidad (clienteafirma-alexendros)" \
       org.opencontainers.image.source="https://github.com/Soluciones-Alexendros/clienteafirma-alexendros" \
       org.opencontainers.image.licenses="GPL-2.0-or-later"
 
-# Usuario sin privilegios.
-RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app -H -s /sbin/nologin app
+# Usuario sin privilegios. Antes, libfontenc al menos en 1.1.10-r0.
+RUN set -eu \
+ && apk add --no-cache --upgrade libfontenc \
+ && ver="$(apk info -e -v libfontenc | sed 's/^libfontenc-//')" \
+ && case "$ver" in \
+      1.1.[0-9]|1.1.[0-9]-*) echo "libfontenc ${ver} sigue por debajo de 1.1.10" >&2; exit 1 ;; \
+    esac \
+ && addgroup -S -g 10001 app && adduser -S -u 10001 -G app -H -s /sbin/nologin app
 
 WORKDIR /app
 COPY --from=build --chown=10001:10001 /src/app.jar /app/app.jar
