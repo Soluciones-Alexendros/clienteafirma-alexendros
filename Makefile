@@ -45,7 +45,7 @@ test:
 # Se usa el perfil env-install para que la reactor incluya los modulos del fork
 # (con -Pautofirma, afirma-core se resolveria del repositorio central).
 	mvn -B -Denv=install -pl afirma-simple -am \
-		-Dtest='HttpChannelIntegrationTest,WebSocketChannelIntegrationTest' \
+		-Dtest='HttpChannelIntegrationTest,WebSocketChannelIntegrationTest,StrictSslChecksPreferenceTest' \
 		-Dsurefire.failIfNoSpecifiedTests=false test
 
 test-crypto:
