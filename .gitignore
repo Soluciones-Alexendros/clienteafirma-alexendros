@@ -83,7 +83,12 @@ fire/
 dist/
 packaging/stage-deb/
 packaging/stage-rpm/
+packaging/rpmbuild/
+packaging/flatpak-build/
+packaging/flatpak-repo/
 packaging/*.deb
+packaging/*.rpm
+packaging/*.flatpak
 vectors/out/
 vectors/manifest/latest.txt
 tests/**/target/
