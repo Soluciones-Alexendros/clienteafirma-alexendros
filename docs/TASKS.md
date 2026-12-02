@@ -33,6 +33,7 @@
 | T-CTT-573 | Seguimiento de BouncyCastle en el CTT | La issue upstream está cerrada | [#572](https://github.com/ctt-gob-es/clienteafirma/issues/572) cerrada como hecha el 2026-09-30. El PR [#573](https://github.com/ctt-gob-es/clienteafirma/pull/573) se cerró sin fusionar. El fork conserva BouncyCastle |
 | T-ARCHIFY | Suite Archify post-canon | `.archify/20261001-canon-org-release/` | 5 diagramas + SUITE-SUMMARY |
 | T-ARCHIVE | Meta `Alexendros/Autofirma-2026` archivado | El nombre ya no existe | `gh repo view Alexendros/Autofirma-2026` no responde |
+| T-VER-192 | Alinear la versión 1.9.2 | El `pom` raíz y el nombre del DEB dicen 1.9.2 | [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184). El borrador ya publicado no se rehace aquí |
 
 ---
 
@@ -43,7 +44,6 @@
 | T-ORCA | Sesión real con Orca en los 3 flujos | Informe F7 con fecha, persona y resultado | [#180](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/180). No bloquea el merge |
 | T-JACOCO | Publicar el informe JaCoCo en CI | Un job sube el informe | [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182) |
 | T-RPM-FLATPAK | RPM y Flatpak en una release | Esos dos ficheros aparecen en los assets | [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183). AppImage y `.asc` ya están en el borrador 1.9.2 |
-| T-VER-192 | Alinear la versión 1.9.2 | POM y nombre del DEB coinciden con la etiqueta | [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184). No publica la release |
 | T-OPENPDF | Coordinar PAdES con `openpdf-afirma` | Enlace público y sin fork paralelo | [#185](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/185). F10 AF2026-4 |
 | T-DSS | Job programado DSS image en verde | La ejecución programada termina en `success` | [#186](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/186) |
 

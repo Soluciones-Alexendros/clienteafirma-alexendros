@@ -139,6 +139,9 @@ jobs:
           cache: maven
           cache-dependency-path: pom.xml
 
+      - name: Install fork modules used by the harness
+        run: mvn -B -pl afirma-crypto-validation,afirma-crypto-cades,afirma-crypto-xades,afirma-crypto-pdf -am install -DskipTests
+
       - name: Run crypto validation tests
         run: |
           cd tests/validation-harness

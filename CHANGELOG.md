@@ -3,12 +3,16 @@
 ### Propósito de este documento
 
 - **Objetivos:** Registrar cambios de **este fork** (gobernanza, CI, higiene) sin reescribir el historial de producto de CTT.
-- **Estructura:** Keep a Changelog → Unreleased → notas de alineación. La versión de producto sigue siendo **1.9.1**.
+- **Estructura:** Keep a Changelog → Unreleased → notas de alineación. La versión Maven del fork es **1.9.2**. La línea base upstream, en `docs/BASELINE.txt`, sigue en **1.9.1**.
 - **Contenido a integrar según contexto:** No copies un changelog de SaaS ni inventes releases de Autofirma. Los cambios de producto upstream se leen en [ctt-gob-es/clienteafirma](https://github.com/ctt-gob-es/clienteafirma).
 
 Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
 ## [Unreleased]
+
+### Changed
+
+- Versión Maven del fork: 1.9.2. El DEB que construye `scripts/f6-package-linux.sh` se llama `autofirma-2026_1.9.2_all.deb` (#184). No se publica la release ni se rehace el borrador ya existente.
 
 ### Security
 

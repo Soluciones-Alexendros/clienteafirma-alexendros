@@ -5,7 +5,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>es.gob.afirma</groupId>
 	<artifactId>afirma-client</artifactId>
-	<version>1.9.1</version>
+	<version>1.9.2</version>
 	<packaging>pom</packaging>
 	
 	<name>afirma-client</name>
@@ -41,7 +41,7 @@
 	<properties>
 		<project.build.sourceEncoding>utf-8</project.build.sourceEncoding>
 		<jdk.version>1.8</jdk.version>
-		<clienteafirma.version>1.9.1</clienteafirma.version>
+		<clienteafirma.version>1.9.2</clienteafirma.version>
 		<afirma.legible.version>1_9_1</afirma.legible.version>
 		<triphase.service.version>2.9.1</triphase.service.version>
 		<jmulticard.version>2.1</jmulticard.version>
@@ -339,6 +339,7 @@
 				<module>afirma-crypto-xadestri-client</module>
 				<module>afirma-crypto-padestri-client</module>
 				<module>afirma-crypto-batch-client</module>
+				<module>afirma-crypto-cipher2</module>
 				<module>afirma-keystores-filters</module>
 				<module>afirma-keystores-mozilla</module>
 				<module>afirma-keystores-jmulticard-ui</module>
