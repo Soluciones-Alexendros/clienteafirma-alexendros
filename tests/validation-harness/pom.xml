@@ -12,7 +12,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.source>1.8</maven.compiler.source>
     <maven.compiler.target>1.8</maven.compiler.target>
-    <afirma.version>1.9.1</afirma.version>
+    <afirma.version>1.9.2</afirma.version>
     <junit.version>4.13.2</junit.version>
   </properties>
   <dependencies>

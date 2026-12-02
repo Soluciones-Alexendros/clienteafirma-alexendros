@@ -45,7 +45,7 @@ E3, E4.2 y E5 continúan fuera de alcance. No se declara ninguna release nueva c
 | P3-TRIPHASE | Servidor trifásico (firma en tres pasos con servidor) | Experimental | Informe F8; no bloquea el núcleo |
 | R1 | Ronda 1 de seguridad (zip slip, sincronización con el oficial) | Hecho | PR 105, 106, 107 |
 | R2 | Ronda 2 (releases como borrador, Renovate, Scorecard, plantillas) | Hecho | PR 110, 111, 112, 113 y 117 fusionados el 2026-11-01. No hay PRs de `renovate[bot]` |
-| REL-1.9.2 | Versión 1.9.2 | Borrador creado; el código sigue en 1.9.1 | [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184). No se publica desde aquí |
+| REL-1.9.2 | Versión 1.9.2 | El código dice 1.9.2. El borrador antiguo no se rehace | [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184). No se publica |
 
 ---
 
@@ -113,7 +113,7 @@ Las notas del borrador las genera `scripts/ci/release_notes.py` a partir de los 
 
 **Cobertura JaCoCo:** el plugin está en el `pom.xml` raíz y el umbral de `afirma-core` entró con el PR #122. Ningún workflow publica el informe. Sigue en [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182).
 
-**Versión 1.9.2:** el borrador `v1.9.2-autofirma-alexendros` existe desde el 2026-11-03. El `pom.xml` sigue en 1.9.1 y el DEB del borrador se llama `autofirma-2026_1.9.1-autofirma2026.0_all.deb`. Alinearlo es [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184). No se publica la release.
+**Versión 1.9.2:** el `pom.xml` raíz está en 1.9.2 y `scripts/f6-package-linux.sh` nombra el DEB `autofirma-2026_1.9.2_all.deb`. El borrador ya subido el 2026-11-03 sigue con los ficheros viejos hasta que se reconstruya, y no se publica. [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184).
 
 ---
 
@@ -155,7 +155,7 @@ Cada punto lleva el comando y el resultado esperado. Se ejecutan en un clon de `
 - [ ] **Renovate activo:** hay PRs de `renovate[bot]`. Hoy no hay ninguno. La configuración está fusionada (#111); instalar la app no se decide aquí.
 - [ ] **Paquetes:** la release publicada trae `.deb` y no trae `.rpm` ni Flatpak. El borrador 1.9.2 trae `.AppImage` y `.asc`, y tampoco trae `.rpm` ni Flatpak. Issue [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183).
 - [ ] **Cobertura en CI:** `rg -n jacoco .github/workflows` → hoy sin resultados. Issue [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182).
-- [ ] **Versión 1.9.2:** `rg -m1 '<version>' pom.xml` → `1.9.2` (hoy `1.9.1`). El borrador ya existe. Issue [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184).
+- [x] **Versión 1.9.2:** `rg -m1 '<version>' pom.xml` → `1.9.2`. El DEB que construye el script lleva esa versión en el nombre. El borrador ya subido no se rehace en este cambio. Issue [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184).
 
 ---
 

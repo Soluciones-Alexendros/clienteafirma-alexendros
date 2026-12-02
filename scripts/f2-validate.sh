@@ -19,7 +19,7 @@ mvn -B -q exec:java \
   -Dexec.mainClass=es.gob.afirma.autofirma2026.validation.VectorIntegrityValidator \
   -Dexec.classpathScope=compile \
   -Dvectors.dir="$ROOT/vectors" \
-  || java -cp "target/classes:$HOME/.m2/repository/es/gob/afirma/afirma-crypto-validation/1.9.1/afirma-crypto-validation-1.9.1.jar:$HOME/.m2/repository/es/gob/afirma/afirma-crypto-cades/1.9.1/afirma-crypto-cades-1.9.1.jar:$HOME/.m2/repository/es/gob/afirma/afirma-crypto-xades/1.9.1/afirma-crypto-xades-1.9.1.jar:$HOME/.m2/repository/es/gob/afirma/afirma-crypto-pdf/1.9.1/afirma-crypto-pdf-1.9.1.jar" \
+  || java -cp "target/classes:$HOME/.m2/repository/es/gob/afirma/afirma-crypto-validation/1.9.2/afirma-crypto-validation-1.9.2.jar:$HOME/.m2/repository/es/gob/afirma/afirma-crypto-cades/1.9.2/afirma-crypto-cades-1.9.2.jar:$HOME/.m2/repository/es/gob/afirma/afirma-crypto-xades/1.9.2/afirma-crypto-xades-1.9.2.jar:$HOME/.m2/repository/es/gob/afirma/afirma-crypto-pdf/1.9.2/afirma-crypto-pdf-1.9.2.jar" \
      -Dvectors.dir="$ROOT/vectors" \
      es.gob.afirma.autofirma2026.validation.VectorIntegrityValidator
 

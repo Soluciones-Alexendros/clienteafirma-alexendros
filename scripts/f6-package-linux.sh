@@ -2,7 +2,7 @@
 # F6 — Empaqueta .deb / staging RPM con registro afirma://
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VER="${1:-1.9.1-autofirma2026.0}"
+VER="${1:-1.9.2}"
 JAR="$ROOT/afirma-simple/target/autofirma.jar"
 test -f "$JAR"
 
@@ -53,7 +53,7 @@ Depends: libnss3-tools
 Version: $VER
 Maintainer: Autofirma-2026 community <noreply@localhost>
 Homepage: https://github.com/ctt-gob-es/clienteafirma
-Description: Autofirma 1.9.1 community build (Autofirma-2026)
+Description: Autofirma 1.9.2 community build (Autofirma-2026)
  Fork comunitario drop-in: mismo protocolo afirma:// y formatos.
  Atribución CTT / AEAD. Licencia GPL-2+ / EUPL-1.1.
 EOF
