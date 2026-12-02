@@ -32,7 +32,27 @@ Preparados para Weblate: copiar este directorio como componente; no se ha montad
 2. Flujo certificado: Tab entra en la lista; Orca anuncia «Lista de certificados»; flechas cambian ítem; Enter selecciona.
 3. Flujo PIN: foco en campo; anuncio del texto de prompt; Tab a Aceptar/Cancelar.
 4. Flujo confirmar: anuncio del título; checkbox anunciado; Aceptar/Cancelar alcanzables.
-5. Registrar fallos en issue; no bloquear build.
+5. Registrar fallos en la issue [#180](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/180); no bloquear build.
+
+### Hoja de la sesión (#180)
+
+La sesión se hace con el JAR de `master`, no con la rama `a11y/signing-flows`.
+
+```bash
+mvn -B -Denv=install -pl afirma-simple -am package -DskipTests
+java -jar afirma-simple/target/autofirma.jar
+```
+
+| Campo | Valor |
+|---|---|
+| Fecha | |
+| Quién | |
+| Certificado: Orca anuncia la lista y las flechas cambian de ítem | |
+| PIN: Orca anuncia el campo y se llega a Aceptar y Cancelar | |
+| Confirmar: Orca anuncia el título, la casilla y los botones | |
+| Fallos | |
+
+La issue sigue abierta hasta que esa tabla tenga fecha, persona y resultado.
 
 ## Criterio de salida F7 (este ciclo)
 
