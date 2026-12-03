@@ -7,15 +7,16 @@ Responsable: Alejandro.
 
 ## Decisión
 
-Se aceptan temporalmente los avisos medios que Semgrep sigue fijando en el
-árbol de CI. No se puede aplicar la versión corregida sin romper la resolución
-de dependencias:
+Se aceptan temporalmente un aviso alto (`mcp`) y uno medio (`wcmatch`) que
+Semgrep sigue fijando en el árbol de CI (cuatro alertas Dependabot al duplicarse
+entre `.in` y `.txt`). No se puede aplicar la versión corregida sin romper la
+resolución de dependencias:
 
 - Semgrep `1.188.0` exige exactamente `mcp==1.29.0`; la corrección es `1.30.0`.
 - Semgrep `1.188.0` exige `wcmatch~=8.3` (resuelto a `8.5.2`); la corrección es
   `11.2`.
 - La excepción de `opentelemetry-api` queda **cerrada**: con Semgrep `1.188.0`
-  el lock resuelve `opentelemetry-api==1.45.3` (≥ `1.45.1`).
+  el lock resuelve `opentelemetry-api==1.45.3` (≥ `1.45.2`).
 
 `pip-compile --generate-hashes` confirmó que `mcp` y `wcmatch` siguen
 incompatibles con las versiones parcheadas. Por ello se conserva el lock con
@@ -35,17 +36,14 @@ descartan alertas en esta revisión.
 
 | Alertas `.in` / `.txt` | Paquete | Aviso | Versión corregida | Motivo de aceptación |
 | --- | --- | --- | --- | --- |
-| 7 / 12 | `mcp 1.29.0` | GHSA-84m7-p3x7-pcfv · CVE-2026-59951 | 1.30.0 | Acumulación de sesiones en StreamableHTTP; no se expone ese servidor en CI. |
-| 9 / 14 | `mcp 1.29.0` | GHSA-rwrf-2pqf-9j8j · CVE-2026-116686 | 1.30.0 | Resolución de `$ref` en herramientas MCP; no se consume ese flujo en `semgrep scan`. |
-| 10 / 15 | `mcp 1.29.0` | GHSA-5h93-6whr-6q8j · CVE-2026-116685 | 1.30.0 | Redirecciones de transports MCP; no se usan esos clientes en CI. |
-| 11 / 16 | `mcp 1.29.0` | GHSA-w4fh-qvv9-3v23 · CVE-2026-116684 | 1.30.0 | Autenticación bearer de servidor MCP; no hay servidor MCP expuesto. |
-| 21 / 22 | `wcmatch 8.5.2` | GHSA-53pm-wgxf-c6qf · CVE-2026-132276 | 11.2 | ReDoS polinómico con patrones multi-`*`; Semgrep fija `wcmatch~=8.3`. |
+| 25 / 23 | `mcp 1.29.0` (high) | GHSA-qx49-fqc8-xw99 · CVE-2026-115563 | 1.30.0 | Cliente OAuth MCP podría enviar credenciales a un AS elegido por el servidor; CI no usa ese flujo OAuth. |
+| 26 / 24 | `wcmatch 8.5.2` (medium) | GHSA-53pm-wgxf-c6qf · CVE-2026-132276 | 11.2 | ReDoS polinómico con patrones multi-`*`; Semgrep fija `wcmatch~=8.3`. |
 
 ### Excepción cerrada
 
 | Alertas `.in` / `.txt` | Paquete | Aviso | Estado |
 | --- | --- | --- | --- |
-| 8 / 13 | `opentelemetry-api` | GHSA-xcq7-p3pf-p88h · CVE-2026-114603 | Cerrada en el lock con `opentelemetry-api==1.45.3` (Semgrep `1.188.0`). |
+| 22 / 21 | `opentelemetry-api` | GHSA-mf5v-w3w3-f6cg · CVE-2026-126360 | Cerrada en el lock con `opentelemetry-api==1.45.3` (Semgrep `1.188.0`). |
 
 ## Revisión y salida
 
