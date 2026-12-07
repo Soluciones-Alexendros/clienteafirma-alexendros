@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "43048fe6-832a-47c3-acb3-03d7af905345",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/home/alexendros/Work/clienteafirma-alexendros/.archify/20261207-132241-programa-objetivos/sequence/candidate.json",
+  "output": "/home/alexendros/Work/clienteafirma-alexendros/.archify/20261207-132241-programa-objetivos/sequence/afirma-firma.html",
+  "specification": {
+    "sha256": "1627435f2e56c1b5584ea764b2300a3017da4206c519a15ecfd3ea9a5532522f",
+    "bytes": 5058
+  },
+  "artifact": {
+    "sha256": "39a9885d9a1e05af31a7d5f7873d37b06434402194cfe574f1d63ea2a2c40f3c",
+    "bytes": 842173
+  }
+}

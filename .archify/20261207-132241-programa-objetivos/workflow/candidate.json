@@ -1,0 +1,80 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Programa F0–F10 y puerta F10",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": ".archify/20261207-132241-programa-objetivos/workflow/fases-programa.html",
+    "repository": {
+      "url": "https://github.com/Soluciones-Alexendros/clienteafirma-alexendros.git",
+      "revision": "93aa30a5c695ab26216a129bfccfd62f37256350",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    { "id": "base", "label": "Base y cripto" },
+    { "id": "producto", "label": "Producto usable" },
+    { "id": "upstream", "label": "Upstream CTT", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "p-base", "label": "F0–F2", "fromCol": 0, "toCol": 1 },
+    { "id": "p-uso", "label": "F4–F9", "fromCol": 2, "toCol": 4, "variant": "emphasis" },
+    { "id": "p-up", "label": "F10", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "groups": [
+    { "id": "g-hecho", "label": "Hecho en el fork", "lane": "base", "fromCol": 0, "toCol": 1, "variant": "emphasis" },
+    { "id": "g-curso", "label": "F7 en curso", "lane": "producto", "fromCol": 4, "toCol": 4, "variant": "dashed" },
+    { "id": "g-590", "label": "Borrador #590", "lane": "upstream", "fromCol": 5, "toCol": 5, "variant": "security" }
+  ],
+  "mainPath": ["f0", "f1", "f2", "f4", "f6", "f7", "f8", "f10"],
+  "nodes": [
+    { "id": "f0", "lane": "base", "col": 0, "type": "external", "label": "F0 Manifiesto", "sublabel": "propuesta 2026", "sources": [{ "path": "docs/historico/propuesta-autofirma-2026.md", "line": 37, "end_line": 53, "label": "tabla fases" }] },
+    { "id": "f1", "lane": "base", "col": 1, "type": "backend", "label": "F1 Linea base", "sublabel": "1.9.1 JDK 8", "sources": [{ "path": "docs/BASELINE.txt", "line": 1, "end_line": 8, "label": "BASELINE" }] },
+    { "id": "f2", "lane": "base", "col": 2, "type": "backend", "label": "F2 Vectores", "sublabel": "puerta formatos", "tag": "hecho", "sources": [{ "path": "docs/ESTADO-FASES.md", "line": 17, "end_line": 27, "label": "estado fases" }] },
+    { "id": "f4", "lane": "producto", "col": 2, "type": "security", "label": "F4 BC en fork", "sublabel": "#573 sin merge", "tag": "fork", "sources": [{ "path": "docs/F10-UPSTREAM.md", "line": 19, "end_line": 26, "label": "AF2026-1" }] },
+    { "id": "f6", "lane": "producto", "col": 3, "type": "cloud", "label": "F6 Paquetes", "sublabel": "DEB + borrador", "sources": [{ "path": "docs/ESTADO-FASES.md", "line": 23, "end_line": 23, "label": "F6" }] },
+    { "id": "f7", "lane": "producto", "col": 4, "type": "frontend", "label": "F7 Accesibilidad", "sublabel": "Orca #180", "tag": "en curso", "sources": [{ "path": "docs/F7-ACCESIBILIDAD.md", "line": 21, "end_line": 35, "label": "checklist Orca" }] },
+    { "id": "f8", "lane": "producto", "col": 5, "type": "backend", "label": "F8/F9", "sublabel": "trifasico + FIRe", "sources": [{ "path": "docs/ESTADO-FASES.md", "line": 25, "end_line": 26, "label": "F8 F9" }] },
+    { "id": "f10", "lane": "upstream", "col": 5, "type": "security", "label": "F10 Tabla", "sublabel": "ofertas CTT", "sources": [{ "path": "docs/F10-UPSTREAM.md", "line": 9, "end_line": 16, "label": "politica" }] },
+    { "id": "pr590", "lane": "upstream", "col": 4, "type": "security", "label": "PR #590 draft", "sublabel": "no fusionar", "tag": "460 ficheros", "sources": [{ "path": "docs/F10-UPSTREAM.md", "line": 19, "end_line": 26, "label": "tabla viva" }] },
+    { "id": "prs", "lane": "upstream", "col": 3, "type": "messagebus", "label": "PRs tematicos", "sublabel": "aportes acotados", "sources": [{ "path": "docs/F10-UPSTREAM.md", "line": 9, "end_line": 11, "label": "mejoras genericas" }] }
+  ],
+  "edges": [
+    { "id": "e0", "from": "f0", "to": "f1", "variant": "emphasis" },
+    { "id": "e1", "from": "f1", "to": "f2", "variant": "emphasis" },
+    { "id": "e2", "from": "f2", "to": "f4", "label": "cripto", "variant": "security" },
+    { "id": "e3", "from": "f4", "to": "f6", "label": "usable", "variant": "emphasis" },
+    { "id": "e4", "from": "f6", "to": "f7", "variant": "dashed" },
+    { "id": "e5", "from": "f7", "to": "f8", "variant": "default" },
+    { "id": "e6", "from": "f8", "to": "f10", "label": "ofrecer", "variant": "emphasis" },
+    { "id": "e7", "from": "f10", "to": "pr590", "label": "borrador", "variant": "security", "role": "error" },
+    { "id": "e8", "from": "f10", "to": "prs", "label": "camino sano", "variant": "emphasis", "role": "branch" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Hecho comprobable",
+      "items": [
+        "F0–F6, F8 y F9 tienen evidencia en docs y scripts",
+        "F4 esta hecho en el fork; el CTT no fusiono #573"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Abierto",
+      "items": [
+        "F7 espera la sesion real con Orca (#180)",
+        "F10 vive como tabla; el merge del Estado no cierra la fase"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "PR #590",
+      "items": [
+        "Borrador sin cuerpo hacia ctt-gob-es/clienteafirma",
+        "Recomendacion: no fusionar; ofrecer PRs tematicos"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d2612249-97dd-4a6a-a940-0ee03791cf4a",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/alexendros/Work/clienteafirma-alexendros/.archify/20261207-132241-programa-objetivos/architecture/candidate.json",
+  "output": "/home/alexendros/Work/clienteafirma-alexendros/.archify/20261207-132241-programa-objetivos/architecture/cliente-limites.html",
+  "specification": {
+    "sha256": "7d039adee3bcff70d5194e95fbcdd5087a47cf997cf51e28e8bec5b5bea2fdb2",
+    "bytes": 7030
+  },
+  "artifact": {
+    "sha256": "a540d0f49960807cc454e2a6ac2be0f3f68d273e485e13ef152fb965b27dfe28",
+    "bytes": 853458
+  }
+}

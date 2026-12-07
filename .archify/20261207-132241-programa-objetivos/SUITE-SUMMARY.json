@@ -1,0 +1,39 @@
+{
+  "suite": "programa-objetivos-20261207",
+  "created": "2026-12-07T13:22:41",
+  "repo_revision": "93aa30a5c695ab26216a129bfccfd62f37256350",
+  "informe": "docs/informe-programa-2026-12-07.md",
+  "diagrams": [
+    {
+      "type": "architecture",
+      "html": "architecture/cliente-limites.html",
+      "finalize": "pass",
+      "summary": ".archify/20261207-132241-programa-objetivos/architecture/cliente-limites.finalize-summary.json"
+    },
+    {
+      "type": "workflow",
+      "html": "workflow/fases-programa.html",
+      "finalize": "pass",
+      "summary": ".archify/20261207-132241-programa-objetivos/workflow/fases-programa.finalize-summary.json"
+    },
+    {
+      "type": "sequence",
+      "html": "sequence/afirma-firma.html",
+      "finalize": "pass",
+      "summary": ".archify/20261207-132241-programa-objetivos/sequence/afirma-firma.finalize-summary.json"
+    },
+    {
+      "type": "dataflow",
+      "html": "dataflow/flujo-confianza.html",
+      "finalize": "pass",
+      "summary": ".archify/20261207-132241-programa-objetivos/dataflow/flujo-confianza.finalize-summary.json"
+    },
+    {
+      "type": "lifecycle",
+      "html": "lifecycle/ciclo-programa-pr590.html",
+      "finalize": "pass",
+      "summary": ".archify/20261207-132241-programa-objetivos/lifecycle/ciclo-programa-pr590.finalize-summary.json"
+    }
+  ],
+  "pass_count": 5
+}

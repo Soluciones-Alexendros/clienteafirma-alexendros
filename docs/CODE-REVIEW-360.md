@@ -5,7 +5,7 @@
 **Baseline CTT (CI):** `0d7f3cf01fb65d2be5b245622d2c8f490f36e718` (producto 1.9.1)  
 **Clone local `clienteafirma`:** `91b8a077e` (fork BC 1.78.1 en `master`)  
 **Ámbitos:** clean code · arquitectura · estructura de ficheros · seguridad OWASP  
-**Mapas interactivos:** [suite Archify](../.archify/20260930-2117-code-review-360/SUITE-SUMMARY.json)  
+**Mapas interactivos (histórico):** la suite `.archify/20260930-2117-code-review-360/` se retiró del árbol en #119. Mapa vigente del programa: [`.archify/20261207-132241-programa-objetivos/`](../.archify/20261207-132241-programa-objetivos/SUITE-SUMMARY.json).  
 **Ronda R2 (estricta):** [CODE-REVIEW-360-R2.md](CODE-REVIEW-360-R2.md) — `make review360-r2`  
 **Remediación:** [REMEDIATION-360.md](REMEDIATION-360.md) — `make remediation360`
 
@@ -159,15 +159,15 @@ Solo se listan patrones con entrada/efecto comprobados en el árbol. Severidad s
 
 ## 9. Mapas Archify (revisión 360º)
 
-Suite: `.archify/20260930-2117-code-review-360/` (gates validate/deliver/check/browser-check OK).
+Suite histórica `.archify/20260930-2117-code-review-360/` retirada en #119. Mapa vigente: [`.archify/20261207-132241-programa-objetivos/`](../.archify/20261207-132241-programa-objetivos/SUITE-SUMMARY.json) (5/5 `finalize=pass`).
 
-| Tipo | HTML | Qué muestra |
+| Tipo | HTML vigente | Qué muestra |
 |------|------|-------------|
-| Architecture | [revision-capas.html](../.archify/20260930-2117-code-review-360/architecture/revision-capas.html) | Capas meta / cliente / frontera |
-| Workflow | [flujo-auditoria.html](../.archify/20260930-2117-code-review-360/workflow/flujo-auditoria.html) | Make → CI → MVP → evidencia |
-| Sequence | [secuencia-afirma.html](../.archify/20260930-2117-code-review-360/sequence/secuencia-afirma.html) | `afirma://` → socket SSL → keystore |
-| Dataflow | [flujo-confianza.html](../.archify/20260930-2117-code-review-360/dataflow/flujo-confianza.html) | Documento → BC/iText → firma → límite |
-| Lifecycle | [ciclo-fases.html](../.archify/20260930-2117-code-review-360/lifecycle/ciclo-fases.html) | F0–F10 y deudas abiertas |
+| Architecture | [cliente-limites.html](../.archify/20261207-132241-programa-objetivos/architecture/cliente-limites.html) | Cliente comunitario / CTT / límite estatal |
+| Workflow | [fases-programa.html](../.archify/20261207-132241-programa-objetivos/workflow/fases-programa.html) | F0–F10 y puerta #590 |
+| Sequence | [afirma-firma.html](../.archify/20261207-132241-programa-objetivos/sequence/afirma-firma.html) | `afirma://` → almacén → firma |
+| Dataflow | [flujo-confianza.html](../.archify/20261207-132241-programa-objetivos/dataflow/flujo-confianza.html) | Documento → BC/SC → firma → Estado |
+| Lifecycle | [ciclo-programa-pr590.html](../.archify/20261207-132241-programa-objetivos/lifecycle/ciclo-programa-pr590.html) | Programa vivo y borrador CTT |
 
 *(La arquitectura pasó gates automáticos; el aviso de cruces visuales es perceptivo, no bloqueante.)*
 
@@ -230,7 +230,7 @@ make validate
 bash scripts/verify-code-review-360.sh
 
 # Evidencia de mapas
-ls .archify/20260930-2117-code-review-360/*/*.html
+ls .archify/20261207-132241-programa-objetivos/*/*.html
 
 # Recuerda: el clone local puede estar en BC; CI usa docs/BASELINE.txt
 ```

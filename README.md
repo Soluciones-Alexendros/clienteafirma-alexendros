@@ -13,6 +13,7 @@
 [![Upstream](https://img.shields.io/badge/upstream-ctt--gob--es%2Fclienteafirma-success.svg)](https://github.com/ctt-gob-es/clienteafirma)
 
 **Programa:** [docs/ESTADO-FASES.md](docs/ESTADO-FASES.md) · **Tareas:** [docs/TASKS.md](docs/TASKS.md) · **Hoja de ruta:** [docs/integration/ROADMAP.md](docs/integration/ROADMAP.md) · **MVP:** `bash scripts/mvp.sh` ([docs/MVP.md](docs/MVP.md))  
+**Informe 2026-12-07 (objetivos + PR CTT #590):** [docs/informe-programa-2026-12-07.md](docs/informe-programa-2026-12-07.md)  
 **Comparativa fork ↔ oficial:** [docs/COMPARATIVA-FORK-CTT.md](docs/COMPARATIVA-FORK-CTT.md) · Guía ciudadana: [docs/CIUDADANO.md](docs/CIUDADANO.md)  
 **Meta histórico:** [Alexendros/Autofirma-2026](https://github.com/Alexendros/Autofirma-2026) (archivado tras la migración)
 
@@ -137,4 +138,4 @@ Se conservan en el árbol pero **sin soporte**: antiguos Applets, WebStart, Stan
 - Fachada: `make lint` / `make quality` / `make test` / `make test-community` / `make smoke` / `make build` / `make validate`
 - Gates 360º: `make review360` / `make review360-r2` / `make remediation360`
 - CI: `quality` / `test` / `community` / `build` / `smoke` + `build-baseline` (JAR + vectores F2)
-- Mapas Archify (HTML interactivo): carpeta [`.archify/`](.archify/)
+- Mapas Archify (HTML interactivo): suite vigente [`.archify/20261207-132241-programa-objetivos/`](.archify/20261207-132241-programa-objetivos/SUITE-SUMMARY.json)

@@ -1,0 +1,344 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Cliente comunitario frente al CTT y al Estado",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": ".archify/20261207-132241-programa-objetivos/architecture/cliente-limites.html",
+    "repository": {
+      "url": "https://github.com/Soluciones-Alexendros/clienteafirma-alexendros.git",
+      "revision": "93aa30a5c695ab26216a129bfccfd62f37256350",
+      "provider": "github"
+    }
+  },
+  "components": [
+    {
+      "id": "ciudadano",
+      "type": "external",
+      "label": "Ciudadano",
+      "sublabel": "certificado propio",
+      "icon": "person",
+      "pos": [
+        40,
+        280
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "docs/CIUDADANO.md",
+          "line": 1,
+          "end_line": 18,
+          "label": "guia ciudadana"
+        }
+      ]
+    },
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Portal sede",
+      "sublabel": "tramite web",
+      "icon": "frontend",
+      "pos": [
+        220,
+        280
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "README.md",
+          "line": 21,
+          "end_line": 27,
+          "label": "afirma protocolo"
+        }
+      ]
+    },
+    {
+      "id": "protocolo",
+      "type": "backend",
+      "label": "Invocacion afirma://",
+      "sublabel": "ProtocolInvocationLauncher",
+      "icon": "backend",
+      "pos": [
+        420,
+        280
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "tag": "mismo contrato",
+      "sources": [
+        {
+          "path": "afirma-simple/src/main/java/es/gob/afirma/standalone/protocol/ProtocolInvocationLauncher.java",
+          "line": 208,
+          "end_line": 212,
+          "label": "prefijo afirma"
+        }
+      ]
+    },
+    {
+      "id": "keystore",
+      "type": "security",
+      "label": "Almacen de claves",
+      "sublabel": "DNIe / software",
+      "icon": "security",
+      "pos": [
+        420,
+        140
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "afirma-simple/src/main/java/es/gob/afirma/standalone/CommandLineLauncher.java",
+          "line": 627,
+          "end_line": 654,
+          "label": "AOKeyStoreDialog"
+        }
+      ]
+    },
+    {
+      "id": "bc",
+      "type": "database",
+      "label": "BouncyCastle 1.86",
+      "sublabel": "SC sombreado en JAR",
+      "icon": "database",
+      "pos": [
+        420,
+        420
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "tag": "fork",
+      "sources": [
+        {
+          "path": "pom.xml",
+          "line": 51,
+          "end_line": 51,
+          "label": "pin BC"
+        },
+        {
+          "path": "docs/COMPARATIVA-FORK-CTT.md",
+          "line": 33,
+          "end_line": 34,
+          "label": "SC sombreado"
+        }
+      ]
+    },
+    {
+      "id": "fork",
+      "type": "backend",
+      "label": "Cliente comunitario",
+      "sublabel": "clienteafirma-alexendros",
+      "icon": "backend",
+      "pos": [
+        640,
+        280
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "1.9.x",
+      "sources": [
+        {
+          "path": "README.md",
+          "line": 9,
+          "end_line": 9,
+          "label": "canon"
+        }
+      ]
+    },
+    {
+      "id": "ctt",
+      "type": "cloud",
+      "label": "Cliente CTT",
+      "sublabel": "Autofirma oficial",
+      "icon": "cloud",
+      "pos": [
+        870,
+        140
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "docs/BASELINE.txt",
+          "line": 1,
+          "end_line": 8,
+          "label": "upstream pin"
+        }
+      ]
+    },
+    {
+      "id": "estado",
+      "type": "external",
+      "label": "Servicios Estado",
+      "sublabel": "@firma VALIDe TS@ Cl@ve",
+      "icon": "external",
+      "pos": [
+        870,
+        280
+      ],
+      "size": [
+        180,
+        64
+      ],
+      "sources": [
+        {
+          "path": "docs/historico/propuesta-autofirma-2026.md",
+          "line": 27,
+          "end_line": 33,
+          "label": "fuera de alcance"
+        }
+      ]
+    },
+    {
+      "id": "f2",
+      "type": "messagebus",
+      "label": "Vectores F2",
+      "sublabel": "no-regresion local",
+      "icon": "messagebus",
+      "pos": [
+        640,
+        420
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "scripts/f2-regression.sh",
+          "line": 1,
+          "end_line": 30,
+          "label": "puerta F2"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Cliente de escritorio (firma local)",
+      "wraps": [
+        "protocolo",
+        "keystore",
+        "bc",
+        "fork",
+        "f2"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "No sustituye validacion estatal",
+      "wraps": [
+        "estado"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "ciudadano",
+      "to": "portal",
+      "label": "tramite",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "portal",
+      "to": "protocolo",
+      "label": "afirma://",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c3",
+      "from": "protocolo",
+      "to": "fork",
+      "label": "firma",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c4",
+      "from": "keystore",
+      "to": "fork",
+      "label": "certificado",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c5",
+      "from": "bc",
+      "to": "fork",
+      "label": "crypto",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "c6",
+      "from": "fork",
+      "to": "f2",
+      "label": "integridad",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c7",
+      "from": "ctt",
+      "to": "fork",
+      "label": "linea base 1.9.1",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c8",
+      "from": "fork",
+      "to": "estado",
+      "label": "no valida aqui",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Contrato de sustituibilidad",
+      "items": [
+        "Mismos formatos y protocolo afirma:// que Autofirma 1.9.x",
+        "El ciudadano firma con su certificado en el escritorio"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Limite del fork",
+      "items": [
+        "No sustituye @firma, VALIDe, TS@, Port@firmas ni Cl@ve",
+        "BouncyCastle 1.86 declarado; SpongyCastle sigue sombreado en el JAR"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Prueba local",
+      "items": [
+        "F2 comprueba integridad de formatos en el fork",
+        "Un CI verde no acredita cumplimiento gubernamental"
+      ]
+    }
+  ]
+}

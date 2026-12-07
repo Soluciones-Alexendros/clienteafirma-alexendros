@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "e8db68cd-df65-440f-9a8e-a27bf2b4d322",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "/home/alexendros/Work/clienteafirma-alexendros/.archify/20261207-132241-programa-objetivos/dataflow/candidate.json",
+  "output": "/home/alexendros/Work/clienteafirma-alexendros/.archify/20261207-132241-programa-objetivos/dataflow/flujo-confianza.html",
+  "specification": {
+    "sha256": "b960f95611988c073b0f54e6a98d162c9c7d07941a3ffbebb51fa984124e760b",
+    "bytes": 3617
+  },
+  "artifact": {
+    "sha256": "66e8b2b8337b450498b9d6e0efcc70d240a84ec8a7580534bc3d3df016d19f03",
+    "bytes": 841431
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c5009c67-5609-48b2-9570-1b892524e2ef",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/alexendros/Work/clienteafirma-alexendros/.archify/20261207-132241-programa-objetivos/workflow/candidate.json",
+  "output": "/home/alexendros/Work/clienteafirma-alexendros/.archify/20261207-132241-programa-objetivos/workflow/fases-programa.html",
+  "specification": {
+    "sha256": "abdc95be848b7917a3259e1554105dad78f681c8ce6fa47aa917ad05836e17cd",
+    "bytes": 5123
+  },
+  "artifact": {
+    "sha256": "e12e0b82f05b9b328801c1d25f34a8a6b17b7027f2eb797ce3908c41fa489b1a",
+    "bytes": 852075
+  }
+}

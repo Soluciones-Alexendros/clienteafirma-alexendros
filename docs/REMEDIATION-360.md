@@ -179,4 +179,4 @@ Evidencia: `dist/REMEDIATION-360-EVIDENCE.txt`; e2e local `dist/E2E-F2-PKG.log` 
 
 ## Archify (monorepo)
 
-Suite post-migración: [`.archify/20261001-0010-monorepo-canonical/SUITE-SUMMARY.json`](../.archify/20261001-0010-monorepo-canonical/SUITE-SUMMARY.json).
+Suites históricas bajo `.archify/20260930-*` y `20261001-*` se retiraron en #119. Mapa vigente del programa: [`.archify/20261207-132241-programa-objetivos/SUITE-SUMMARY.json`](../.archify/20261207-132241-programa-objetivos/SUITE-SUMMARY.json).

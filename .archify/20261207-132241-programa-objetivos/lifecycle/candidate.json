@@ -1,0 +1,226 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Ciclo del programa y del PR #590",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": ".archify/20261207-132241-programa-objetivos/lifecycle/ciclo-programa-pr590.html",
+    "repository": {
+      "url": "https://github.com/Soluciones-Alexendros/clienteafirma-alexendros.git",
+      "revision": "93aa30a5c695ab26216a129bfccfd62f37256350",
+      "provider": "github"
+    }
+  },
+  "mainPath": [
+    "manifiesto",
+    "fases_core",
+    "master_vivo",
+    "oferta",
+    "mantener"
+  ],
+  "states": [
+    {
+      "id": "manifiesto",
+      "type": "start",
+      "label": "F0",
+      "sublabel": "manifiesto",
+      "tag": "propuesta",
+      "step": "01",
+      "sources": [
+        {
+          "path": "docs/historico/propuesta-autofirma-2026.md",
+          "line": 1,
+          "end_line": 8,
+          "label": "cabecera"
+        }
+      ]
+    },
+    {
+      "id": "fases_core",
+      "type": "active",
+      "label": "F1-F9",
+      "sublabel": "en el fork",
+      "tag": "hecho parcial",
+      "step": "02",
+      "sources": [
+        {
+          "path": "docs/ESTADO-FASES.md",
+          "line": 15,
+          "end_line": 27,
+          "label": "tabla"
+        }
+      ]
+    },
+    {
+      "id": "master_vivo",
+      "type": "success",
+      "label": "master",
+      "sublabel": "93aa30a",
+      "tag": "canon",
+      "step": "03",
+      "sources": [
+        {
+          "path": "docs/BASELINE.txt",
+          "line": 6,
+          "end_line": 8,
+          "label": "canon repo"
+        }
+      ]
+    },
+    {
+      "id": "oferta",
+      "type": "decision",
+      "label": "F10",
+      "sublabel": "oferta CTT",
+      "tag": "puerta",
+      "step": "04",
+      "sources": [
+        {
+          "path": "docs/F10-UPSTREAM.md",
+          "line": 9,
+          "end_line": 16,
+          "label": "politica"
+        }
+      ]
+    },
+    {
+      "id": "mantener",
+      "type": "waiting",
+      "label": "#590",
+      "sublabel": "borrador",
+      "tag": "no fusionar",
+      "step": "05",
+      "sources": [
+        {
+          "path": "docs/F10-UPSTREAM.md",
+          "line": 19,
+          "end_line": 26,
+          "label": "tabla"
+        }
+      ]
+    },
+    {
+      "id": "congelado",
+      "type": "neutral",
+      "label": "Congelado",
+      "sublabel": "8-nov",
+      "tag": "desfase"
+    },
+    {
+      "id": "tematico",
+      "type": "active",
+      "label": "PRs",
+      "sublabel": "tematicos",
+      "tag": "recomendado"
+    },
+    {
+      "id": "rechazo",
+      "type": "failure",
+      "label": "No merge",
+      "sublabel": "masivo",
+      "tag": "terminal"
+    },
+    {
+      "id": "orca",
+      "type": "waiting",
+      "label": "Orca",
+      "sublabel": "#180",
+      "tag": "abierto",
+      "sources": [
+        {
+          "path": "docs/F7-ACCESIBILIDAD.md",
+          "line": 37,
+          "end_line": 55,
+          "label": "hoja sesion"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "from": "manifiesto",
+      "to": "fases_core",
+      "label": "ejecutar"
+    },
+    {
+      "id": "t2",
+      "from": "fases_core",
+      "to": "master_vivo",
+      "label": "integrar"
+    },
+    {
+      "id": "t3",
+      "from": "master_vivo",
+      "to": "oferta",
+      "label": "F10"
+    },
+    {
+      "id": "t4",
+      "from": "oferta",
+      "to": "mantener",
+      "label": "abrir"
+    },
+    {
+      "id": "t5",
+      "from": "mantener",
+      "to": "congelado",
+      "label": "paro",
+      "variant": "dashed"
+    },
+    {
+      "id": "t6",
+      "from": "oferta",
+      "to": "tematico",
+      "label": "tematico",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t7",
+      "from": "mantener",
+      "to": "rechazo",
+      "label": "rechazo",
+      "variant": "security"
+    },
+    {
+      "id": "t8",
+      "from": "fases_core",
+      "to": "orca",
+      "label": "F7",
+      "variant": "dashed"
+    },
+    {
+      "id": "t9",
+      "from": "orca",
+      "to": "master_vivo",
+      "label": "volver"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Programa",
+      "items": [
+        "El manifiesto fija F0–F10; el merge del Estado no cierra F10",
+        "master comunitario avanzo tras congelar el head del #590"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "PR #590",
+      "items": [
+        "Draft sin cuerpo, 122 commits y 460 ficheros",
+        "Recomendacion documentada: mantener borrador y no fusionar"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Pendiente vivo",
+      "items": [
+        "Sesion Orca #180",
+        "Coordinacion openpdf-afirma #185"
+      ]
+    }
+  ]
+}

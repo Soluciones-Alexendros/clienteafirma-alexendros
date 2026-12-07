@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "52ae1659-665a-4a20-9afc-497607ccd354",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "/home/alexendros/Work/clienteafirma-alexendros/.archify/20261207-132241-programa-objetivos/lifecycle/candidate.json",
+  "output": "/home/alexendros/Work/clienteafirma-alexendros/.archify/20261207-132241-programa-objetivos/lifecycle/ciclo-programa-pr590.html",
+  "specification": {
+    "sha256": "0bd5b1bc2cefe1f3597af347a7d2a6941b8bda7291e63281ae2873239bab74c2",
+    "bytes": 4681
+  },
+  "artifact": {
+    "sha256": "7aa643294622e4f22e70225742abe31923bd55712ded35b5e727d28486b3d1ac",
+    "bytes": 848453
+  }
+}
