@@ -99,8 +99,7 @@ docs/*.log
 *.pyc
 node_modules/
 
-# Archify / Playwright MCP artefactos locales
-.archify/
+# Playwright MCP artefactos locales (Archify se versiona bajo .archify/)
 .playwright-mcp/
 
 # Interoperabilidad (T3b): certificados y evidencia local nunca se versionan

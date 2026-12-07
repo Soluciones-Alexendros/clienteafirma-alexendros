@@ -24,6 +24,7 @@ Cada mejora **genérica** de F4–F8 se ofrece como PR a [ctt-gob-es/clienteafir
 | AF2026-5 | Accesibilidad EN 301 549 (3 flujos) | Fork + posible CTT | En integración | Nombres accesibles; Orca pendiente |
 | AF2026-6 | Integr@ iText 2.2 HTTP blocker | ctt-gob-es/integra | **Candidato a issue** | Sustituir repo HTTP / coordenada iText |
 | AF2026-7 | SecureXmlBuilder en sinks XXE (hash/OOXML/triphase) | Fork | **Hecho** — [#4](https://github.com/Alexendros/clienteafirma/pull/4) @ `fee3debe1` | Sin PR a CTT en esta tanda; SEC-007/008 |
+| AF2026-8 | Borrador «Plan/clienteafirma fase2» | ctt-gob-es/clienteafirma | **Abierto, no fusionar** — [#590](https://github.com/ctt-gob-es/clienteafirma/pull/590) | Draft sin cuerpo; 122 commits / 460 ficheros desde el fork; punta `4d7d02d` (2026-11-08) desfasada de `master` comunitario `93aa30a`. Recomendación: mantener borrador y ofrecer PRs temáticos. Detalle: [informe-programa-2026-12-07.md](informe-programa-2026-12-07.md) §4 |
 
 ## Primer aporte
 

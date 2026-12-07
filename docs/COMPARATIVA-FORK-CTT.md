@@ -35,10 +35,12 @@ Si una sede acepta firmas del cliente oficial, el objetivo de este fork es que *
 | Material de firma de instalador | PFX y contraseña versionados | Fuera de `HEAD`. `make security-material` falla si vuelven | Certificado de laboratorio UJI, serie `4AFA8450`, caducado en 2019. Nota: [SEC-2026-001-material.md](security/SEC-2026-001-material.md) |
 | Pruebas de firma (F2) | No hay batería pública equivalente en el repo | Scripts + vectores en `vectors/` y `scripts/f2-regression.sh` | Comprueba la generación e integridad local de los formatos F2; no demuestra por sí sola paridad bit a bit con el cliente oficial 1.9.1 |
 | CI abierta | Limitada / no equivale al programa comunitario | Jobs `quality`, `test`, `community`, `build`, `smoke`, `build-baseline` | Fachada local: `make validate` |
-| Empaquetado Linux de prueba | `.deb`/`.rpm` oficiales en descarga del Estado | Empaquetado de desarrollo + `scripts/mvp.sh` | No sustituye el instalador publicado en firmaelectronica.gob.es |
 | Parsers XML endurecidos | `SecureXmlBuilder` en parte del árbol; sinks XXE ampliados en el fork | OOXML / XAdES trifásico vía builder seguro ([#4](https://github.com/Alexendros/clienteafirma/pull/4)); hash: validación XSD previa y parseo posterior seguro | Mitiga XXE en varios sinks; la validación XSD previa del flujo hash aún no está endurecida del todo |
-| TLS estricto | Comportamiento histórico permisivo | `strictSslChecks` **activado por defecto** (#92); se puede desactivar en Preferencias | Compatibilidad con sedes vía preferencia |
-| Accesibilidad (a11y) | Deuda frente a EN 301 549 | Nombres accesibles en certificado, PIN y confirmar, en `master` (`8420011`) | La sesión con Orca sigue pendiente |
+| TLS estricto | Comportamiento histórico permisivo | `strictSslChecks` **activado por defecto** (#92); casilla en Preferencias escribe la preferencia (#181/#190) | Compatibilidad con sedes vía preferencia o `-DstrictSslChecks=false` |
+| Accesibilidad (a11y) | Deuda frente a EN 301 549 | Nombres accesibles en certificado, PIN y confirmar, en `master` (`8420011`) | La sesión con Orca sigue pendiente ([#180](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/180)) |
+| Cobertura JaCoCo | No equivalente público | Artefacto `jacoco-afirma-core` en CI (#182/#189) | Umbral de líneas en `afirma-core` |
+| Empaquetado Linux de prueba | `.deb`/`.rpm` oficiales en descarga del Estado | Release 1.9.1: DEB+JAR. Borrador 1.9.2: RPM, Flatpak, AppImage y `.asc` (#183/#194) | El borrador no está publicado |
+| Oferta upstream masiva | — | Borrador [#590](https://github.com/ctt-gob-es/clienteafirma/pull/590) abierto | **No fusionar**; no es un aporte temático. Ver [informe-programa-2026-12-07.md](informe-programa-2026-12-07.md) §4 |
 | Documentación de programa | README de producto CTT | Fases F0–F10, ROADMAP, TASKS, Archify | Orientada a ciudadanos y mantenedores |
 
 ---

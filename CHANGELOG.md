@@ -10,8 +10,14 @@ Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Informe del programa 2026-12-07 (F0–F10, metas a 12 meses, delta de `master`, revisión del borrador CTT [#590](https://github.com/ctt-gob-es/clienteafirma/pull/590)): `docs/informe-programa-2026-12-07.md`.
+- Suite Archify `.archify/20261207-132241-programa-objetivos/` (arquitectura, flujo F0–F10, secuencia `afirma://`, flujo de confianza y ciclo del PR #590).
+
 ### Changed
 
+- Tablero vivo, ROADMAP, ESTADO-FASES, F10 y COMPARATIVA alineados al tip `93aa30a` (2026-12-07): JaCoCo en CI, casilla SSL, RPM/Flatpak en el borrador 1.9.2, DSS `libfontenc`, borrador CTT #590 documentado como no fusionable.
 - Versión Maven del fork: 1.9.2. El DEB que construye `scripts/f6-package-linux.sh` se llama `autofirma-2026_1.9.2_all.deb` (#184). No se publica la release ni se rehace el borrador ya existente.
 
 ### Security

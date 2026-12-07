@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Invocacion afirma:// hasta la firma",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": ".archify/20261207-132241-programa-objetivos/sequence/afirma-firma.html",
+    "repository": {
+      "url": "https://github.com/Soluciones-Alexendros/clienteafirma-alexendros.git",
+      "revision": "93aa30a5c695ab26216a129bfccfd62f37256350",
+      "provider": "github"
+    }
+  },
+  "participants": [
+    {
+      "id": "ciudadano",
+      "type": "external",
+      "label": "Ciudadano",
+      "sublabel": "navegador",
+      "sources": [
+        {
+          "path": "docs/CIUDADANO.md",
+          "line": 3,
+          "end_line": 7,
+          "label": "que hace"
+        }
+      ]
+    },
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Portal",
+      "sublabel": "sede AAPP",
+      "sources": [
+        {
+          "path": "README.md",
+          "line": 21,
+          "end_line": 27,
+          "label": "afirma"
+        }
+      ]
+    },
+    {
+      "id": "launcher",
+      "type": "backend",
+      "label": "Autofirma",
+      "sublabel": "ProtocolInvocationLauncher",
+      "sources": [
+        {
+          "path": "afirma-simple/src/main/java/es/gob/afirma/standalone/protocol/ProtocolInvocationLauncher.java",
+          "line": 208,
+          "end_line": 212,
+          "label": "prefijo"
+        }
+      ]
+    },
+    {
+      "id": "keystore",
+      "type": "security",
+      "label": "Almacen",
+      "sublabel": "certificado",
+      "sources": [
+        {
+          "path": "afirma-simple/src/main/java/es/gob/afirma/standalone/CommandLineLauncher.java",
+          "line": 627,
+          "end_line": 654,
+          "label": "dialog"
+        }
+      ]
+    },
+    {
+      "id": "crypto",
+      "type": "database",
+      "label": "Crypto",
+      "sublabel": "BC 1.86",
+      "sources": [
+        {
+          "path": "pom.xml",
+          "line": 51,
+          "end_line": 51,
+          "label": "BC"
+        }
+      ]
+    },
+    {
+      "id": "f2",
+      "type": "messagebus",
+      "label": "F2",
+      "sublabel": "integridad local",
+      "sources": [
+        {
+          "path": "scripts/f2-regression.sh",
+          "line": 1,
+          "end_line": 30,
+          "label": "F2"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 240,
+      "label": "Invocacion"
+    },
+    {
+      "from": 250,
+      "to": 355,
+      "label": "Seleccion y firma"
+    },
+    {
+      "from": 375,
+      "to": 480,
+      "label": "Resultado"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "ciudadano",
+      "to": "portal",
+      "y": 165,
+      "label": "pulsa Firmar",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "portal",
+      "to": "launcher",
+      "y": 195,
+      "label": "afirma://sign?",
+      "variant": "emphasis",
+      "note": "Prefijo obligatorio en ProtocolInvocationLauncher"
+    },
+    {
+      "id": "m3",
+      "from": "launcher",
+      "to": "keystore",
+      "y": 265,
+      "label": "elegir certificado",
+      "variant": "security"
+    },
+    {
+      "id": "m4",
+      "from": "keystore",
+      "to": "launcher",
+      "y": 300,
+      "label": "entrada privada",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "launcher",
+      "to": "crypto",
+      "y": 335,
+      "label": "CAdES/XAdES/PAdES",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m6",
+      "from": "crypto",
+      "to": "launcher",
+      "y": 368,
+      "label": "bytes firmados",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "launcher",
+      "to": "f2",
+      "y": 400,
+      "label": "opcional: vectores",
+      "variant": "dashed",
+      "note": "CI/local; no es VALIDe"
+    },
+    {
+      "id": "m8",
+      "from": "launcher",
+      "to": "portal",
+      "y": 435,
+      "label": "devolver firma",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "portal",
+      "to": "ciudadano",
+      "y": 465,
+      "label": "tramite sigue",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "portal",
+      "from": 160,
+      "to": 470,
+      "type": "frontend"
+    },
+    {
+      "participant": "launcher",
+      "from": 190,
+      "to": 450,
+      "type": "backend"
+    },
+    {
+      "participant": "keystore",
+      "from": 260,
+      "to": 310,
+      "type": "security"
+    },
+    {
+      "participant": "crypto",
+      "from": 330,
+      "to": 378,
+      "type": "database"
+    },
+    {
+      "participant": "f2",
+      "from": 395,
+      "to": 420,
+      "type": "messagebus"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Contrato",
+      "items": [
+        "El portal abre Autofirma con afirma://",
+        "La firma usa el certificado del ciudadano"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Limite",
+      "items": [
+        "F2 mide integridad local de formatos",
+        "La validez juridica la dan los servicios del Estado"
+      ]
+    }
+  ]
+}

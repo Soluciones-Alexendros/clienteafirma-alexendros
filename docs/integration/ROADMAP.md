@@ -1,17 +1,17 @@
 # Hoja de ruta de integración — Autofirma comunitaria
 
-**Fecha de refresco:** 2026-12-01 · **Versión:** 3.2
-**Repositorio canónico:** [Soluciones-Alexendros/clienteafirma-alexendros](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros), rama `master`.
+**Fecha de refresco:** 2026-12-07 · **Versión:** 3.3
+**Repositorio canónico:** [Soluciones-Alexendros/clienteafirma-alexendros](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros), rama `master` @ `93aa30a`.
 
-Este documento recoge solo lo que se puede comprobar hoy en `master` o en GitHub. Cada punto marcado como hecho tiene al final una comprobación concreta. Si algo no se puede comprobar, no se da por hecho. El tablero diario está en [TASKS.md](../TASKS.md).
+Este documento recoge solo lo que se puede comprobar hoy en `master` o en GitHub. Cada punto marcado como hecho tiene al final una comprobación concreta. Si algo no se puede comprobar, no se da por hecho. El tablero diario está en [TASKS.md](../TASKS.md). Informe del programa y del PR CTT #590: [informe-programa-2026-12-07.md](../informe-programa-2026-12-07.md).
 
-La actualización del 2026-12-01 prevalece sobre el inventario del 2026-11-03 en los puntos que nombra. El trabajo abierto está en las issues #180–#186.
+La actualización del 2026-12-07 prevalece sobre el inventario del 2026-12-01 y del 2026-11-03 en los puntos que nombra. El trabajo abierto está en las issues #180 y #185.
 
 ---
 
 ## Actualización OT Fase 1 · Cierre (2026-11-03)
 
-La fuente detallada de esta ejecución es [`docs/informe-fase2.md`](../informe-fase2.md). Las secciones posteriores conservan el inventario histórico del 2026-11-01; esta actualización prevalece cuando difieran.
+La fuente detallada de aquella ejecución es [`docs/informe-fase2.md`](../informe-fase2.md) (cierre de la OT Fase 1 / rama `plan/clienteafirma-fase1`). **No** documenta el borrador CTT [#590](https://github.com/ctt-gob-es/clienteafirma/pull/590) ni la rama `plan/clienteafirma-fase2`; eso vive en [informe-programa-2026-12-07.md](../informe-programa-2026-12-07.md) §4. Las secciones posteriores conservan el inventario histórico del 2026-11-01; esta actualización y la del 2026-12-07 prevalecen cuando difieran.
 
 | Etapa | Estado comprobado | Referencia |
 | --- | --- | --- |
@@ -37,9 +37,9 @@ E3, E4.2 y E5 continúan fuera de alcance. No se declara ninguna release nueva c
 | P0 | Alineación del repositorio y CI mínima | Hecho | PR #1, `ci.yml` |
 | P1-BC | Migración de SpongyCastle a BouncyCastle 1.86 | Hecho en el fork | PR #3 y subida a 1.86. [#572](https://github.com/ctt-gob-es/clienteafirma/issues/572) cerrada como hecha el 2026-09-30. [#573](https://github.com/ctt-gob-es/clienteafirma/pull/573) cerrada sin fusionar |
 | P1-TEST | Batería de pruebas de validación en módulos cripto | Hecho | [TEST-PORTING-MAP.md](TEST-PORTING-MAP.md). En CI desde el PR #123 |
-| P1-TLS | Comprobaciones SSL estrictas | Hecho a medias | Por defecto activo. Falta la casilla: [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181) |
+| P1-TLS | Comprobaciones SSL estrictas | Hecho | Por defecto activo. Casilla en Preferencias: [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181) cerrada (#190) |
 | P2-A11Y | Nombres accesibles (certificado, PIN, confirmar) | Hecho en `master`; prueba real con lector de pantalla pendiente | [#180](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/180) |
-| P2-PACK | Empaquetado Linux | DEB publicado. AppImage y firmas en el borrador. Faltan RPM y Flatpak | [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183) |
+| P2-PACK | Empaquetado Linux | DEB en release 1.9.1. AppImage, RPM, Flatpak y firmas en el borrador 1.9.2 | [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183) cerrada (#194) |
 | P3-ORG | Repositorio dentro de la organización `Soluciones-Alexendros` | Hecho | La URL canónica de arriba |
 | P3-ARCHIVE | Retirar el repositorio meta `Alexendros/Autofirma-2026` | Hecho (ya no existe con ese nombre) | Ver criterios |
 | P3-TRIPHASE | Servidor trifásico (firma en tres pasos con servidor) | Experimental | Informe F8; no bloquea el núcleo |
@@ -57,17 +57,14 @@ El oficial no fusionó la PR #573. El trabajo vive en este repositorio.
 
 ---
 
-## P1-TLS — Comprobaciones SSL estrictas (hecho a medias)
+## P1-TLS — Comprobaciones SSL estrictas (hecho)
 
 Lo que hay en `master`:
 
 - La opción de arranque `strictSslChecks` existe (`UrlHttpManagerImpl` y `SslSecurityManager`) y vale `true` por defecto. Con ella activa, el programa nunca desactiva la validación SSL.
-- Se puede desactivar con `-DstrictSslChecks=false` si una sede lo necesita.
-- Hay un test: `StrictSslChecksTest`.
-
-Lo que **no** hay en `master`:
-
-- Una casilla en Preferencias para cambiarla. Ese trabajo está en la rama `prefs/strict-ssl`, que es anterior a la migración a BouncyCastle. Fusionarla tocaría unos 97 archivos y desharía esa migración. **No se fusiona.** Si se quiere la casilla, se rehace desde cero sobre `master`.
+- Se puede desactivar con `-DstrictSslChecks=false` o desmarcando «Aceptar sólo conexiones con sitios seguros» en Preferencias (#181 / #190).
+- Tests: `StrictSslChecksTest` y `StrictSslChecksPreferenceTest`.
+- La rama antigua `prefs/strict-ssl` **no se fusiona** (anterior a BouncyCastle).
 
 Análisis: [TLS-OVERLAP-ANALYSIS.md](TLS-OVERLAP-ANALYSIS.md).
 
@@ -87,12 +84,12 @@ Análisis: [TLS-OVERLAP-ANALYSIS.md](TLS-OVERLAP-ANALYSIS.md).
 |---------|-------------|--------|
 | DEB | Funcional | Publicado en la release `v1.9.1-autofirma-alexendros` |
 | JAR | Funcional | Publicado en la misma release, con `SHA256SUMS` |
-| RPM | Pendiente | Hay ficheros `.spec` en `afirma-simple-installer/linux/`. Ni la release publicada ni el borrador traen un `.rpm` |
+| RPM | En el borrador, no está en la release publicada | El borrador `v1.9.2-autofirma-alexendros` trae `autofirma-2026-1.9.2-1.noarch.rpm`. No está en la release publicada |
 | AppImage | En el borrador, no está en la release publicada | El borrador `v1.9.2-autofirma-alexendros` trae `Autofirma-x86_64.AppImage`. No está en la release publicada |
-| Flatpak | Pendiente | Solo hay un manifiesto en `packaging/flatpak/` |
+| Flatpak | En el borrador, no está en la release publicada | El borrador `v1.9.2-autofirma-alexendros` trae `es.gob.afirma.Autofirma2026.flatpak`. No está en la release publicada |
 | Firmas GPG (`.asc`) en la release | En el borrador, no está en la release publicada | El borrador `v1.9.2-autofirma-alexendros` trae `.asc`. No está en la release publicada |
 
-Las notas del borrador las genera `scripts/ci/release_notes.py` a partir de los ficheros que de verdad se adjuntan. RPM y Flatpak siguen fuera: [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183).
+Las notas del borrador las genera `scripts/ci/release_notes.py` a partir de los ficheros que de verdad se adjuntan. RPM y Flatpak entraron al borrador con [#194](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/pull/194); [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183) está cerrada. La release publicada sigue sin esos assets.
 
 ---
 
@@ -119,20 +116,21 @@ Las notas del borrador las genera `scripts/ci/release_notes.py` a partir de los 
 
 ## Próximos pasos
 
-Comprobado el 2026-12-01.
+Comprobado el 2026-12-07.
 
 | Orden | Qué hay que hacer | Cierre comprobable | Estado |
 |---:|---|---|---|
 | 1 | Fusionar PR 110, 111, 112, 113 y 117 | `gh pr view <n> --json state` devuelve `MERGED` | Hecho el 2026-11-01 |
 | 2 | Cerrar PR 91 sin fusionar | `mergedAt` vacío y estado `CLOSED` | Hecho |
-| 3 | Sacar 1.9.2 como borrador | `gh release view v1.9.2-autofirma-alexendros --json isDraft` devuelve `true` | Hecho. El código no coincide: [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184) |
+| 3 | Sacar 1.9.2 como borrador | `gh release view v1.9.2-autofirma-alexendros --json isDraft` devuelve `true` | Hecho. Código 1.9.2: [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184) cerrada |
 | 4 | Decidir si se instala la app de Renovate | Aparecen PRs de `renovate[bot]` | Pendiente. No hay ninguno. No se instala desde esta puesta al día |
 | 5 | Notas que solo anuncian lo adjunto | `scripts/ci/release_notes.py` contrasta las notas con los ficheros | Hecho en el generador. El borrador 1.9.2 lista los ficheros que trae |
-| 6 | RPM y Flatpak | Una release, aunque siga en borrador, trae `.rpm` y Flatpak | Pendiente [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183). AppImage y `.asc` ya están en el borrador |
-| 7 | Publicar el informe JaCoCo en CI | Hay un artefacto de cobertura | Pendiente [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182) |
+| 6 | RPM y Flatpak en el borrador | El borrador trae `.rpm` y Flatpak | Hecho [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183) / [#194](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/pull/194). No están en la release publicada |
+| 7 | Publicar el informe JaCoCo en CI | Hay un artefacto de cobertura | Hecho [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182) / [#189](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/pull/189) |
 | 8 | Sesión real con Orca documentada | Documento F7 con fecha y resultado | Pendiente [#180](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/180) |
-| 9 | Casilla de SSL estricto en Preferencias, rehecha sobre `master` | `rg -l strictSsl afirma-simple` encuentra `HttpManager` y el test. `prefs/strict-ssl` no se fusiona | Hecho. La casilla ya era «Aceptar sólo conexiones con sitios seguros»; ahora escribe `strictSslChecks` con nombre accesible y test |
-| 10 | El job programado DSS image termina en verde | La ejecución programada queda en `success` | Pendiente [#186](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/186) |
+| 9 | Casilla de SSL estricto en Preferencias, rehecha sobre `master` | `rg -l strictSsl afirma-simple` encuentra `HttpManager` y el test. `prefs/strict-ssl` no se fusiona | Hecho [#181](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/181) / [#190](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/pull/190) |
+| 10 | Job DSS image verde tras pin `libfontenc` | Ejecución del workflow en `success` | Hecho para el pin: [#186](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/186) / run [46783814188](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/46783814188). Otras CVEs de la imagen base pueden reabrir el fallo |
+| 11 | Sustituir el borrador CTT #590 por aportes acotados | PRs temáticos al CTT; F10 actualizado | Pendiente. [#590](https://github.com/ctt-gob-es/clienteafirma/pull/590) abierto; **no fusionar** |
 
 No se reescribe el historial y no se publica ninguna release sin borrador previo.
 
@@ -149,13 +147,15 @@ Cada punto lleva el comando y el resultado esperado. Se ejecutan en un clon de `
 - [x] **Sincronización con el oficial registrada:** existe `docs/upstream-sync.md`.
 - [x] **Repositorio en la organización:** `gh repo view Soluciones-Alexendros/clienteafirma-alexendros` → responde.
 - [x] **Meta antiguo retirado:** `gh repo view Alexendros/Autofirma-2026` → no existe.
-- [ ] **CI de `master` en verde:** `gh run list -b master -L 5` incluye el fallo programado de DSS image del 2026-11-30 ([ejecución 46423796551](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/46423796551)). Issue [#186](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/186).
+- [x] **DSS image tras `libfontenc`:** run [46783814188](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/46783814188) en `success` (2026-12-02). El fallo programado [46423796551](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/46423796551) queda como evidencia previa. Issue [#186](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/186) cerrada.
 - [x] **Releases como borrador:** `rg -n -- '--draft' .github/workflows/release.yml` encuentra la bandera en `gh release create`. El borrador `v1.9.2-autofirma-alexendros` tiene `isDraft=true`.
 - [x] **Scorecard:** existe `.github/workflows/scorecard.yml` (PR #112, fusionado).
 - [ ] **Renovate activo:** hay PRs de `renovate[bot]`. Hoy no hay ninguno. La configuración está fusionada (#111); instalar la app no se decide aquí.
-- [ ] **Paquetes:** la release publicada trae `.deb` y no trae `.rpm` ni Flatpak. El borrador 1.9.2 trae `.AppImage` y `.asc`, y tampoco trae `.rpm` ni Flatpak. Issue [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183).
-- [ ] **Cobertura en CI:** `rg -n jacoco .github/workflows` → hoy sin resultados. Issue [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182).
-- [x] **Versión 1.9.2:** `rg -m1 '<version>' pom.xml` → `1.9.2`. El DEB que construye el script lleva esa versión en el nombre. El borrador ya subido no se rehace en este cambio. Issue [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184).
+- [x] **Paquetes en borrador:** la release publicada trae `.deb` y no trae `.rpm` ni Flatpak. El borrador 1.9.2 trae `.rpm`, Flatpak, `.AppImage` y `.asc`. Issue [#183](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/183) cerrada.
+- [x] **Cobertura en CI:** `rg -n jacoco .github/workflows/ci.yml` encuentra el artefacto `jacoco-afirma-core`. Issue [#182](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/182) cerrada.
+- [x] **Versión 1.9.2:** `rg -m1 '<version>' pom.xml` → `1.9.2`. El DEB que construye el script lleva esa versión en el nombre. Issue [#184](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/184) cerrada.
+- [ ] **Sesión Orca:** tabla F7 con fecha y persona. Issue [#180](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/issues/180).
+- [ ] **Borrador CTT #590 sustituido por aportes acotados:** ver [informe-programa-2026-12-07.md](../informe-programa-2026-12-07.md) §4.
 
 ---
 
@@ -167,7 +167,8 @@ Cada punto lleva el comando y el resultado esperado. Se ejecutan en un clon de `
 | Fusionar por error `prefs/strict-ssl` y deshacer la migración | Media | Alta | No se fusiona; se rehace sobre `master` |
 | Conflictos al traer cambios del oficial | Alta | Media | Registro en `upstream-sync.md` |
 | Notas de release que prometen paquetes que no se publican | Baja | Media | `scripts/ci/release_notes.py` solo lista los ficheros adjuntos |
-| Retraso del empaquetado RPM y Flatpak | Alta | Baja | No bloquea el núcleo. AppImage y `.asc` ya están en el borrador 1.9.2 |
+| Retraso al publicar 1.9.2 con RPM/Flatpak | Media | Baja | Ya están en el borrador; no se publica sin revisión humana |
+| Fusionar el borrador CTT #590 tal cual | Alta | Alta | No fusionar; ofrecer PRs temáticos (informe §4) |
 
 ---
 

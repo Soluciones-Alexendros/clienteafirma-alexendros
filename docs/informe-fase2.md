@@ -4,6 +4,8 @@ Fecha: 2026-11-03
 Repositorio: `Soluciones-Alexendros/clienteafirma-alexendros`  
 Rama de integración: `plan/clienteafirma-fase1`
 
+> **Aviso de nombre (2026-12-07):** este fichero documenta el **cierre de la OT Fase 1** (rama `plan/clienteafirma-fase1`). **No** describe el borrador CTT [ctt-gob-es/clienteafirma#590](https://github.com/ctt-gob-es/clienteafirma/pull/590) ni la rama `plan/clienteafirma-fase2`. Esa revisión está en [informe-programa-2026-12-07.md](informe-programa-2026-12-07.md) §4. El cuerpo histórico de abajo no se reescribe.
+
 ## Resultado
 
 Se han implementado las tareas T1–T8 en sus ramas y PRs, en el orden fijado por la Nota de Arquitecto. T3 y T5 tocan `.github/` y esperan fusión de Alejandro. Los demás PR tienen auto-merge squash activado. T9 queda parcial: T9.3 está hecha; secreto, Renovate y tag son pasos de Alejandro.

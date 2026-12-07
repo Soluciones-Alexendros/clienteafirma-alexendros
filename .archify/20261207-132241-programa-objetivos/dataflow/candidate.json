@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Documento, firma y limite de confianza",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": ".archify/20261207-132241-programa-objetivos/dataflow/flujo-confianza.html",
+    "repository": {
+      "url": "https://github.com/Soluciones-Alexendros/clienteafirma-alexendros.git",
+      "revision": "93aa30a5c695ab26216a129bfccfd62f37256350",
+      "provider": "github"
+    }
+  },
+  "stages": [
+    { "label": "Entrada" },
+    { "label": "Formato" },
+    { "label": "Cripto" },
+    { "label": "Salida" },
+    { "label": "Estado" }
+  ],
+  "nodes": [
+    { "id": "doc", "type": "frontend", "label": "Documento", "sublabel": "PDF/XML/binario", "stage": 0, "row": 1, "tag": "usuario", "sources": [{ "path": "README.md", "line": 21, "end_line": 27, "label": "producto" }] },
+    { "id": "formatos", "type": "backend", "label": "Formatos F2", "sublabel": "CAdES XAdES PAdES", "stage": 1, "row": 1, "tag": "paridad", "sources": [{ "path": "docs/COMPARATIVA-FORK-CTT.md", "line": 15, "end_line": 25, "label": "igualdad" }] },
+    { "id": "bc", "type": "database", "label": "BouncyCastle", "sublabel": "1.86 jdk18on", "stage": 2, "row": 0, "tag": "declarado", "sources": [{ "path": "pom.xml", "line": 51, "end_line": 51, "label": "version" }] },
+    { "id": "sc", "type": "database", "label": "SpongyCastle", "sublabel": "sombreado iText", "stage": 2, "row": 2, "tag": "JAR", "sources": [{ "path": "docs/COMPARATIVA-FORK-CTT.md", "line": 34, "end_line": 34, "label": "sombreado" }] },
+    { "id": "firma", "type": "security", "label": "Firma local", "sublabel": "bytes firmados", "stage": 3, "row": 1, "tag": "salida", "sources": [{ "path": "scripts/f2-regression.sh", "line": 1, "end_line": 40, "label": "F2" }] },
+    { "id": "valide", "type": "cloud", "label": "VALIDe / @firma", "sublabel": "fuera del fork", "stage": 4, "row": 0, "tag": "Estado", "sources": [{ "path": "docs/CIUDADANO.md", "line": 9, "end_line": 14, "label": "no valida" }] },
+    { "id": "ciudadano", "type": "external", "label": "Comprobacion", "sublabel": "ciudadano / sede", "stage": 4, "row": 2, "sources": [{ "path": "docs/CIUDADANO.md", "line": 15, "end_line": 18, "label": "confianza" }] }
+  ],
+  "flows": [
+    { "id": "f1", "from": "doc", "to": "formatos", "label": "contenido", "classification": "documento", "variant": "emphasis" },
+    { "id": "f2", "from": "formatos", "to": "bc", "label": "API BC", "classification": "crypto primaria", "variant": "emphasis" },
+    { "id": "f3", "from": "formatos", "to": "sc", "label": "iText transitivo", "classification": "legado", "variant": "dashed" },
+    { "id": "f4", "from": "bc", "to": "firma", "label": "firma generada", "classification": "bytes", "variant": "emphasis" },
+    { "id": "f5", "from": "sc", "to": "firma", "label": "posible sombra", "classification": "no eliminado", "variant": "dashed" },
+    { "id": "f6", "from": "firma", "to": "ciudadano", "label": "integridad F2", "classification": "prueba local", "variant": "default" },
+    { "id": "f7", "from": "firma", "to": "valide", "label": "validacion juridica", "classification": "servicios Estado", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Lo que genera el fork",
+      "items": [
+        "Formatos aceptados por el cliente oficial",
+        "Puerta F2 de no-regresion local"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Lo que no afirma",
+      "items": [
+        "No elimina SpongyCastle del JAR sombreado",
+        "No sustituye la validacion del Estado"
+      ]
+    }
+  ]
+}

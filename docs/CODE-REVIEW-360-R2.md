@@ -112,15 +112,15 @@ Evidencia: `dist/CODE-REVIEW-360-R2-EVIDENCE.txt`.
 
 ## 7. Mapas Archify R2
 
-Suite: [`.archify/20260930-2150-code-review-360-r2/`](../.archify/20260930-2150-code-review-360-r2/SUITE-SUMMARY.json) (5/5 `finalize=pass`).
+Suite histórica `.archify/20260930-2150-code-review-360-r2/` retirada en #119. Mapa vigente: [`.archify/20261207-132241-programa-objetivos/`](../.archify/20261207-132241-programa-objetivos/SUITE-SUMMARY.json).
 
-| Tipo | HTML |
+| Tipo | HTML vigente (programa 2026-12-07) |
 |------|------|
-| Architecture | [ataque-superficies.html](../.archify/20260930-2150-code-review-360-r2/architecture/ataque-superficies.html) |
-| Workflow | [trazado-verify.html](../.archify/20260930-2150-code-review-360-r2/workflow/trazado-verify.html) |
-| Sequence | [protocolo-hostil.html](../.archify/20260930-2150-code-review-360-r2/sequence/protocolo-hostil.html) |
-| Dataflow | [xml-exec.html](../.archify/20260930-2150-code-review-360-r2/dataflow/xml-exec.html) |
-| Lifecycle | [deuda-r2.html](../.archify/20260930-2150-code-review-360-r2/lifecycle/deuda-r2.html) |
+| Architecture | [cliente-limites.html](../.archify/20261207-132241-programa-objetivos/architecture/cliente-limites.html) |
+| Workflow | [fases-programa.html](../.archify/20261207-132241-programa-objetivos/workflow/fases-programa.html) |
+| Sequence | [afirma-firma.html](../.archify/20261207-132241-programa-objetivos/sequence/afirma-firma.html) |
+| Dataflow | [flujo-confianza.html](../.archify/20261207-132241-programa-objetivos/dataflow/flujo-confianza.html) |
+| Lifecycle | [ciclo-programa-pr590.html](../.archify/20261207-132241-programa-objetivos/lifecycle/ciclo-programa-pr590.html) |
 
 ## 8. Referencias
 
