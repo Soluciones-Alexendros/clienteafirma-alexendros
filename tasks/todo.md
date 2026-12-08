@@ -8,9 +8,9 @@ Contrato: [docs/SDD.md](../docs/SDD.md) · Manifiesto: [docs/corte/MANIFIESTO.md
 
 ## H4.1 · Remediación de candidata
 
-- [ ] Board H4.1 + document Release FALLA
-- [ ] Fix StrictSslChecks / make validate green
-- [ ] Tag `v1.9.2-sdd-h4.1` + draft after operator sí
-- [ ] Dossier §5e; decision retener
+- [x] Board H4.1 + document Release FALLA
+- [x] Fix StrictSslChecks / make validate green (`d32836eb2`)
+- [ ] Tag `v1.9.2-sdd-h4.1` + draft — **espera sí** del operador
+- [x] Dossier §5e; decision retener
 
 No `isDraft=false`.
