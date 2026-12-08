@@ -62,3 +62,61 @@ La issue sigue abierta hasta que esa tabla tenga fecha, persona y resultado.
 - [ ] Correcciones de teclado/lector en los 3 flujos — **aplazadas a sesión GUI** (no bloquean build)
 
 Cuando se complete la sesión Orca, actualizar esta tabla y abrir issues/PRs (F10).
+
+## H3 · Acta Orca y piloto FlatLaf (P08)
+
+**Fecha de plantilla:** 2026-12-08  
+**Atribución FlatLaf:** CTT [#568](https://github.com/ctt-gob-es/clienteafirma/pull/568) (piloto; no promovido).  
+**Default LaF:** sistema / Nimbus vía `LookAndFeelManager` (sin FlatLaf).
+
+### Piloto FlatLaf (opt-in)
+
+```bash
+# Requiere flatlaf en el classpath (no es dependencia Maven obligatoria en H3):
+java -Dautofirma.flatlaf=true -cp "autofirma.jar:flatlaf-3.x.jar" es.gob.afirma.standalone.SimpleAfirma
+```
+
+| Criterio | Estado H3 |
+|----------|-----------|
+| Opt-in `-Dautofirma.flatlaf=true` | Implementado (reflexión `FlatLightLaf`) |
+| Tema por defecto = sistema/Nimbus | Conservado |
+| Comparación documentada antes de promover | Pendiente piloto de 5 personas |
+
+### UIDefaults del recorrido (P08)
+
+Claves centralizadas en `LookAndFeelManager.applySigningUiDefaults()`:
+
+- `autofirma.signing.focusColor`
+- `autofirma.signing.panelBackground`
+- `autofirma.signing.secondaryBackground`
+
+### Suite automatizable
+
+```bash
+make test-accessibility
+```
+
+| Ensayo | Resultado esperado en H3 |
+|--------|--------------------------|
+| `make test-accessibility` | PASA si pytest/suite disponible; si faltan tools → OMITIDO inequívoco |
+| Sesión humana Orca (3 flujos) | **OMITIDO** hasta rellenar la hoja #180 (D8 no PASA solo por H3) |
+
+### Evidencia H5 (suite automatizable · 2026-12-08)
+
+| Campo | Valor |
+|-------|-------|
+| Host | Omarchy / x86_64 |
+| Comando | `make test-accessibility` |
+| Entorno | Python 3.15.2 · pytest 9.2.0 |
+| Resultado | **PASA** (3/3: certificado, PIN, diálogo confirmación) |
+| Orca humano | **OMITIDO** (sin sesión en H5; no acredita D8 completo) |
+
+### Acta de sesión humana (rellenar)
+
+| Campo | Valor |
+|-------|-------|
+| Fecha | OMITIDO (sin operador en oleada H5) |
+| Quién | — |
+| Plataforma | Omarchy / x86_64 |
+| Flujo local + portal | — |
+| Resultado | OMITIDO — no acredita D8 humano |

@@ -65,7 +65,7 @@ public class AfirmaWebSocketServerV4Sup extends AfirmaWebSocketServer {
 	 */
 	public AfirmaWebSocketServerV4Sup(final int port, final String sessionId, final ProtocolVersion protocol,
 			final WebSocketSessionValidator sessionValidator) {
-		super(port, sessionId, sessionValidator);
+		super(port, sessionId, protocol, sessionValidator);
 		this.protocol = protocol;
 	}
 

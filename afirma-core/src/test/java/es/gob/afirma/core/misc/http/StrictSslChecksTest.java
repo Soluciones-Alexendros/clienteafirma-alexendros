@@ -48,8 +48,12 @@ public class StrictSslChecksTest {
 		System.clearProperty(UrlHttpManagerImpl.JAVA_PARAM_STRICT_SSL_CHECKS);
 		System.clearProperty(UrlHttpManagerImpl.JAVA_PARAM_DISABLE_SSL_CHECKS);
 		System.clearProperty(UrlHttpManagerImpl.JAVA_PARAM_SECURE_DOMAINS_LIST);
+		restoreDefaultSsl();
+		final Logger root = Logger.getLogger("es.gob.afirma"); //$NON-NLS-1$
+		root.setLevel(Level.ALL);
 		this.logHandler = new CapturingHandler();
-		Logger.getLogger("es.gob.afirma").addHandler(this.logHandler); //$NON-NLS-1$
+		this.logHandler.setLevel(Level.ALL);
+		root.addHandler(this.logHandler);
 	}
 
 	@After
@@ -62,11 +66,16 @@ public class StrictSslChecksTest {
 		if (this.keystoreFile != null) {
 			Files.deleteIfExists(this.keystoreFile.toPath());
 		}
+		restoreDefaultSsl();
+	}
+
+	/** Evita que un test deje el SSLSocketFactory global en modo permisivo (flake CI). */
+	private static void restoreDefaultSsl() {
 		try {
 			SslSecurityManager.enableSslChecks();
 		}
 		catch (final Exception ignored) {
-			/* restore best-effort */
+			/* best-effort */
 		}
 	}
 
@@ -196,8 +205,10 @@ public class StrictSslChecksTest {
 		Assert.assertEquals(2, data.length);
 		Assert.assertSame("La desactivacion no puede ser global", defaultFactory,
 			HttpsURLConnection.getDefaultSSLSocketFactory());
-		Assert.assertTrue("Debe avisarse con el motivo",
-			this.logHandler.contains(Level.WARNING, "propiedad disableSslChecks"));
+		Assert.assertTrue(
+			"Debe avisarse con el motivo; capturado=" + this.logHandler.dump(),
+			this.logHandler.contains(Level.WARNING, UrlHttpManagerImpl.DISABLE_SSL_CHECKS_PROPERTY_REASON)
+				|| this.logHandler.contains(Level.WARNING, "propiedad disableSslChecks"));
 		Assert.assertFalse("El aviso no debe incluir la URL con datos",
 			this.logHandler.containsAny("12345678Z", "SECRETO", "/datos/"));
 
@@ -345,8 +356,10 @@ public class StrictSslChecksTest {
 		}
 
 		@Override
-		public void publish(final LogRecord record) {
-			this.records.add(record);
+		public synchronized void publish(final LogRecord record) {
+			if (record != null) {
+				this.records.add(record);
+			}
 		}
 
 		@Override
@@ -359,7 +372,7 @@ public class StrictSslChecksTest {
 			// Sin recursos
 		}
 
-		boolean contains(final Level level, final String text) {
+		synchronized boolean contains(final Level level, final String text) {
 			for (final LogRecord record : this.records) {
 				if (record.getLevel().intValue() >= level.intValue()
 						&& record.getMessage() != null
@@ -370,7 +383,7 @@ public class StrictSslChecksTest {
 			return false;
 		}
 
-		boolean containsAny(final String... texts) {
+		synchronized boolean containsAny(final String... texts) {
 			for (final LogRecord record : this.records) {
 				final String message = record.getMessage();
 				if (message == null) {
@@ -383,6 +396,15 @@ public class StrictSslChecksTest {
 				}
 			}
 			return false;
+		}
+
+		synchronized String dump() {
+			final StringBuilder sb = new StringBuilder();
+			for (final LogRecord record : this.records) {
+				sb.append('[').append(record.getLevel()).append("] ") //$NON-NLS-1$
+					.append(record.getMessage()).append('\n');
+			}
+			return sb.toString();
 		}
 	}
 }

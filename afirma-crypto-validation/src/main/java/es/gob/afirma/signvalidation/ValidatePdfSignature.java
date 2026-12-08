@@ -15,6 +15,7 @@ import java.security.cert.CertificateExpiredException;
 import java.security.cert.CertificateNotYetValidException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -163,11 +164,13 @@ public final class ValidatePdfSignature extends SignValider {
 
 		// Por otra parte, si se debe comprobar si se ha producido un PDF Shadow Attack
 		// (modificacion de un documento tras la firma), se encuentran varias revisiones
-		// en el documento y hay al menos una posterior a la ultima firma (la de la
-		// posicion 0), se comprueba si el documento ha sufrido un PSA.
-		if (!avoidPSACheckByModifiedFormCheck && !allowPdfShadowAttack && af.getTotalRevisions() > 1 && af.getRevision(signNames.get(0)) < af.getTotalRevisions()) {
-			// La revision firmada mas reciente se encuentra en el primer lugar de la lista, por ello se accede a la posicion 0
-			try (final InputStream lastReviewStream = af.extractRevision(signNames.get(0))) {
+		// en el documento y hay al menos una posterior a la ultima firma (revision firmada
+		// maxima), se comprueba si el documento ha sufrido un PSA.
+		final String latestSignedName = selectLatestSignedRevisionName(signNames, af);
+		if (!avoidPSACheckByModifiedFormCheck && !allowPdfShadowAttack && af.getTotalRevisions() > 1
+				&& latestSignedName != null
+				&& af.getRevision(latestSignedName) < af.getTotalRevisions()) {
+			try (final InputStream lastReviewStream = af.extractRevision(latestSignedName)) {
 				SignValidity validity = DataAnalizerUtil.checkPdfShadowAttack(sign, lastReviewStream, pagesToCheck);
 				// Si se devolvio informacion de validez, la firma no es completamente valida
 				if (validity != null) {
@@ -246,6 +249,50 @@ public final class ValidatePdfSignature extends SignValider {
 
 
 
+
+	/**
+	 * Elige el nombre de campo cuya revisi&oacute;n firmada es la m&aacute;xima.
+	 * No asume que {@code signNames.get(0)} sea esa revisi&oacute;n: el orden de
+	 * enumeraci&oacute;n de campos puede diferir del de revisiones (P05/T09).
+	 * @param signNames Nombres de campos de firma.
+	 * @param revisions Mapa nombre → n&uacute;mero de revisi&oacute;n.
+	 * @return Nombre con revisi&oacute;n m&aacute;xima, o {@code null} si la lista est&aacute; vac&iacute;a.
+	 */
+	static String selectLatestSignedRevisionName(final List<String> signNames, final Map<String, Integer> revisions) {
+		if (signNames == null || signNames.isEmpty() || revisions == null) {
+			return null;
+		}
+		String latest = null;
+		int maxRevision = -1;
+		for (final String name : signNames) {
+			final Integer rev = revisions.get(name);
+			if (rev == null) {
+				continue;
+			}
+			if (rev.intValue() > maxRevision) {
+				maxRevision = rev.intValue();
+				latest = name;
+			}
+		}
+		return latest;
+	}
+
+	/**
+	 * Selecciona la revisi&oacute;n firmada m&aacute;xima a partir de {@link AcroFields}.
+	 * @param signNames Nombres de firma del documento.
+	 * @param af Campos AcroForm del PDF.
+	 * @return Nombre del campo con mayor revisi&oacute;n firmada.
+	 */
+	static String selectLatestSignedRevisionName(final List<String> signNames, final AcroFields af) {
+		if (signNames == null || signNames.isEmpty() || af == null) {
+			return null;
+		}
+		final Map<String, Integer> revisions = new LinkedHashMap<>();
+		for (final String name : signNames) {
+			revisions.put(name, Integer.valueOf(af.getRevision(name)));
+		}
+		return selectLatestSignedRevisionName(signNames, revisions);
+	}
 
 	/**
 	 * Valida una firma PDF (PKCS#7/PAdES). En caso de validar los certificados de firma,

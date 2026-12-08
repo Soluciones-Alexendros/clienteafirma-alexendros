@@ -23,4 +23,25 @@ public class LookAndFeelManagerThemeCommandTest {
 		Assert.assertFalse(LookAndFeelManager.isAllowedThemeBinary(null));
 		Assert.assertFalse(LookAndFeelManager.isAllowedThemeBinary(""));
 	}
+
+	@Test
+	public void flatLafOptInDefaultsOffAndDoesNotApplyWithoutClasspath() {
+		final String previous = System.getProperty(LookAndFeelManager.FLATLAF_OPT_IN_PROPERTY);
+		try {
+			System.clearProperty(LookAndFeelManager.FLATLAF_OPT_IN_PROPERTY);
+			Assert.assertFalse(LookAndFeelManager.isFlatLafOptInRequested());
+			System.setProperty(LookAndFeelManager.FLATLAF_OPT_IN_PROPERTY, "true"); //$NON-NLS-1$
+			Assert.assertTrue(LookAndFeelManager.isFlatLafOptInRequested());
+			// Sin flatlaf en el classpath del test: no debe lanzar; retorna false.
+			Assert.assertFalse(LookAndFeelManager.tryApplyFlatLafPilot());
+		}
+		finally {
+			if (previous == null) {
+				System.clearProperty(LookAndFeelManager.FLATLAF_OPT_IN_PROPERTY);
+			}
+			else {
+				System.setProperty(LookAndFeelManager.FLATLAF_OPT_IN_PROPERTY, previous);
+			}
+		}
+	}
 }

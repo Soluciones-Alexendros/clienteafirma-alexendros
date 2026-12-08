@@ -40,9 +40,22 @@ final class ProtocolInvocationLauncherErrorManager {
 	private static final String DEFAULT_ERROR_PREFIX = "err-00:="; //$NON-NLS-1$
 	private static final String CANCELLATION_ERROR_PREFIX = "err-11:="; //$NON-NLS-1$
 
-	private static final boolean HEADLESS = Boolean.getBoolean(
-		"es.gob.afirma.protocolinvocation.HeadLess" //$NON-NLS-1$
-	);
+	/**
+	 * Decide en cada llamada si hay interfaz gr&aacute;fica disponible.
+	 * Evita {@code HeadlessException} en CI y en runners sin {@code DISPLAY}
+	 * aunque la clase se haya cargado antes de fijar la propiedad de sistema.
+	 */
+	private static boolean isHeadlessUi() {
+		if (Boolean.getBoolean("es.gob.afirma.protocolinvocation.HeadLess")) { //$NON-NLS-1$
+			return true;
+		}
+		try {
+			return java.awt.GraphicsEnvironment.isHeadless();
+		}
+		catch (final Throwable ignored) {
+			return true;
+		}
+	}
 
 	static final String CANCEL_RESPONSE = "CANCEL"; //$NON-NLS-1$
 
@@ -294,11 +307,14 @@ final class ProtocolInvocationLauncherErrorManager {
 	            }
 	        }
 
-		if (HEADLESS) {
+		if (isHeadlessUi()) {
 			LOGGER.warning("No se ha encontrado interfaz grafica para mostrar el error " //$NON-NLS-1$
 					+ AUTOFIRMA_ERROR_PREFIX + errorCode.getCode() + ": " + message); //$NON-NLS-1$
 		}
 		else {
+			// Deja rastro del codigo real: el texto puede ser generico.
+			LOGGER.warning("Se muestra al usuario el error " //$NON-NLS-1$
+					+ getErrorCodeWithPrefix(errorCode) + ": " + message); //$NON-NLS-1$
 			// En macOS reclamamos el foco
 			if (Platform.OS.MACOSX.equals(Platform.getOS())) {
 				MacUtils.focusApplication();
@@ -359,7 +375,7 @@ final class ProtocolInvocationLauncherErrorManager {
 			message = ProtocolMessages.getTargetString(textKey, "Error.1XXXXX"); //$NON-NLS-1$
 		} else if (errorCode.checkType(ErrorCode.ERROR_INTERNAL)) {
 			message = ProtocolMessages.getTargetString(textKey, "Error.2XXXXX"); //$NON-NLS-1$
-		} if (errorCode.checkType(ErrorCode.ERROR_THIRD_PARTY)) {
+		} else if (errorCode.checkType(ErrorCode.ERROR_THIRD_PARTY)) {
 			message = ProtocolMessages.getTargetString(textKey, "Error.3XXXXX"); //$NON-NLS-1$
 		} else if (errorCode.checkType(ErrorCode.ERROR_COMMUNICATION)) {
 			message = ProtocolMessages.getTargetString(textKey, "Error.4XXXXX"); //$NON-NLS-1$
@@ -375,8 +391,10 @@ final class ProtocolInvocationLauncherErrorManager {
 			message = ProtocolMessages.getTargetString(textKey, "Error"); //$NON-NLS-1$
 		}
 
-		if (message == null) {
-			message = errorCode.getDescription();
+		if (message == null || message.startsWith("!")) { //$NON-NLS-1$
+			final String description = errorCode.getDescription();
+			message = (description != null ? description : "Se ha producido un error en la peticion") //$NON-NLS-1$
+					+ " (" + getErrorCodeWithPrefix(errorCode) + ")"; //$NON-NLS-1$ //$NON-NLS-2$
 		}
 
 		return message;

@@ -121,7 +121,7 @@ public final class ServiceInvocationManager {
 		/** Temporizador para cerrar la aplicaci&oacute;n cuando pase un tiempo de inactividad. */
 		final Timer timer = new Timer(SOCKET_TIMEOUT, evt -> {
 			LOGGER.warning("Se ha caducado la conexion. Se deja de escuchar en el puerto..."); //$NON-NLS-1$
-			LocalChannelSessions.closeChannel(channelSessionId);
+			expireLocalChannel(channelSessionId);
 			if (Platform.OS.MACOSX.equals(Platform.getOS())) {
 				MacUtils.closeMacService(channelSessionId);
 			}
@@ -137,6 +137,12 @@ public final class ServiceInvocationManager {
 				LOGGER.severe("Tiempo de espera del socket terminado: " + e); //$NON-NLS-1$
 			}
 		}
+	}
+
+	/** Cierra el registro de sesi&oacute;n del canal y libera sus fragmentos. */
+	private static void expireLocalChannel(final String channelSessionId) {
+		LocalChannelSessions.closeChannel(channelSessionId);
+		ChannelFragmentBuffers.discardSession(channelSessionId);
 	}
 
 	/** Filtra las suites solicitadas dejando solo las soportadas por la maquina virtual.

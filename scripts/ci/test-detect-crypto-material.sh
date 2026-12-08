@@ -133,6 +133,29 @@ allow "src/test/resources/demo.p12"
 git -C "$tmp" rm -q --cached "src/test/resources/demo.p12"
 assert_status "allowlist-huerfana" 1 run_detector
 
+# 12. Positivo P06: bloque PEM de clave privada sintética detiene el detector.
+# El encabezado se ensambla en tiempo de ejecución para no versionar el literal en este script.
+new_repo
+mkdir -p "$tmp/docs"
+{
+  printf -- '-----BEGIN %s-----\n' 'PRIVATE KEY'
+  printf '%s\n' 'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC000exampleinvalid'
+  printf -- '-----END %s-----\n' 'PRIVATE KEY'
+} > "$tmp/docs/leaked-key.txt"
+track
+assert_status "pem-bloque-positivo" 1 run_detector
+
+# 13. Benigno P06: patrón de lectura PEM (como prueba-local.sh) no detiene CI.
+new_repo
+mkdir -p "$tmp/scripts/interop"
+{
+  printf '%s\n' '#!/usr/bin/env bash'
+  printf '%s\n' '# Extrae la clave de un PKCS#12 temporal; no versiona el material.'
+  printf "%s\n" "awk '/BEGIN PRIVATE KEY/,/END PRIVATE KEY/' \"\$WORK/bundle.pem\" > \"\$WORK/leaf.key\""
+} > "$tmp/scripts/interop/extract-key.sh"
+track
+assert_status "pem-lectura-benigna" 0 run_detector
+
 echo "pasaron=$pass"
 if [[ "$fail" -ne 0 ]]; then
   echo "test-detect-crypto-material: FALLÓ" >&2

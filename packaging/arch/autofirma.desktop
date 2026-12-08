@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Autofirma Alexendros
+Comment=Cliente de firma electrónica (comunitario)
+Exec=/usr/bin/autofirma %u
+Icon=application-x-executable
+Terminal=false
+Categories=Office;Utility;
+MimeType=x-scheme-handler/afirma;
+StartupWMClass=autofirma

@@ -44,6 +44,13 @@ public class UrlHttpManagerImpl implements UrlHttpManager {
 	 * usa la confianza por defecto de la JVM. */
 	public static final String JAVA_PARAM_DISABLE_SSL_CHECKS = "disableSslChecks"; //$NON-NLS-1$
 
+	/**
+	 * Fragmento estable del aviso cuando la desactivaci&oacute;n TLS viene de
+	 * {@link #JAVA_PARAM_DISABLE_SSL_CHECKS} (contrato de prueba / D7).
+	 */
+	public static final String DISABLE_SSL_CHECKS_PROPERTY_REASON =
+			"propiedad " + JAVA_PARAM_DISABLE_SSL_CHECKS; //$NON-NLS-1$
+
 	/** Si se establece a <code>true</code>, nunca se deshabilitan las comprobaciones SSL
 	 * (ni por dominio «seguro» ni por <code>disableSslChecks</code>). Por defecto <code>true</code>
 	 * (comprobaci&oacute;n activa). Puede desactivarse con la preferencia de conexiones seguras
@@ -69,6 +76,15 @@ public class UrlHttpManagerImpl implements UrlHttpManager {
 	/** Constructor. */
 	protected UrlHttpManagerImpl() {
 		// Vacio y "protected"
+	}
+
+	/**
+	 * Aviso en el logger del gestor HTTP cuando la permisividad TLS viene de
+	 * {@link #JAVA_PARAM_DISABLE_SSL_CHECKS}. Duplica el motivo ya pasado a
+	 * {@code SslSecurityManager} para que los ensayos capturen este logger.
+	 */
+	private static void logPermissiveTlsFromDisableSslChecksProperty() {
+		LOGGER.warning("TLS permisivo por " + DISABLE_SSL_CHECKS_PROPERTY_REASON); //$NON-NLS-1$
 	}
 
 	@Override
@@ -226,11 +242,14 @@ public class UrlHttpManagerImpl implements UrlHttpManager {
 				boolean checksDisabled = false;
 				if (needDisableSslChecks || isSecureDomain) {
 					final String reason = (needDisableSslChecks
-							? "propiedad " + JAVA_PARAM_DISABLE_SSL_CHECKS //$NON-NLS-1$
+							? DISABLE_SSL_CHECKS_PROPERTY_REASON
 							: "dominio seguro configurado") //$NON-NLS-1$
 							+ ", host: " + uri.getHost(); //$NON-NLS-1$
 					try {
 						checksDisabled = SslSecurityManager.disableSslChecks((HttpsURLConnection) conn, reason);
+						if (checksDisabled && needDisableSslChecks) {
+							logPermissiveTlsFromDisableSslChecksProperty();
+						}
 					}
 					catch(final Exception e) {
 						LOGGER.warning("No se ha podido ajustar la confianza SSL, es posible que no se pueda completar la conexion: " + e); //$NON-NLS-1$

@@ -7,7 +7,14 @@
 - **Contenido a integrar según contexto:** Actualizar al cerrar PRs o fases. Complementa [ROADMAP](integration/ROADMAP.md) y [ESTADO-FASES](ESTADO-FASES.md).
 
 **Canónico:** [Soluciones-Alexendros/clienteafirma-alexendros](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros).
-**Refresco:** 2026-12-07 · punta `93aa30a`. Informe: [informe-programa-2026-12-07.md](informe-programa-2026-12-07.md). Lo abierto está en el hito «Programa vivo».
+**Refresco:** 2026-12-08 · punta `0349be7`. Informe: [informe-programa-2026-12-07.md](informe-programa-2026-12-07.md). Lo abierto está en el hito «Programa vivo».
+**Contrato del candidato:** [SDD.md](SDD.md) · corte: [corte/MANIFIESTO.md](corte/MANIFIESTO.md) · checklist: [../tasks/todo.md](../tasks/todo.md).
+
+---
+
+## En curso
+
+_(vacío tras honesty-pass pre-merge #199 — retener; sin promote)_
 
 ---
 
@@ -15,6 +22,37 @@
 
 | ID | Tarea | Criterio | Evidencia |
 |----|-------|----------|-----------|
+| T-SDD-HONESTY | Pre-merge #199 | Matriz D1–D10 sin «PASA (parcial)»; `make test`/`test-sdd` ejecuta ensayos SDD; cotejo P09 falla si digests difieren; `discardSession` + almacén en fila; H2 identidad = modelo; clean-code | [MANIFIESTO.md](corte/MANIFIESTO.md) §5f · `Makefile` · `scripts/p09-cotejo-jar-deb.sh` |
+| T-SDD-H5.2 | Cierre H5 | Release cancelado documentado; §5f; retener | [MANIFIESTO.md](corte/MANIFIESTO.md) §5f |
+| T-SDD-H5-D7 | Trivy DSS busybox | CVE-2026-140044 ≥ `1.37.0-r32` | [47973488717](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973488717) **success** |
+| T-SDD-H5-D8 | Suite a11y | `make test-accessibility` PASA; Orca OMITIDO | [F7-ACCESIBILIDAD.md](F7-ACCESIBILIDAD.md) |
+| T-SDD-H5-D10 | Digests draft | OMITIDO sin draft | Release [47973365054](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973365054) cancelled |
+| T-SDD-H4.1-FIX | StrictSslChecks / validate | `StrictSslChecksTest` + `make validate` verdes | afirma-core SSL · `d32836eb2` |
+| T-SDD-H4.1-TAG | Tag `v1.9.2-sdd-h4.1` | Firmado @ `44cb728c3` | tag empujado; Release timeout |
+| T-SDD-H4.1-DOC | Dossier §5e/§5f | D1/D2/D7/D8/D10; retener | H4-CANDIDATE + manifiesto |
+| T-SDD-H4-PRE | Pre-gates T18/D7/D8 | Prefix install; DSS/SC; a11y | [corte/H4-CANDIDATE.md](corte/H4-CANDIDATE.md) |
+| T-SDD-H4-P11 | Freeze + artefactos | Dual build, DEB+PKGBUILD, SBOM, SUMS | `scripts/h4-freeze-and-pregates.sh` |
+| T-SDD-H4-DOORS | Matriz D1–D10 | Ligada a digests locales | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5d |
+| T-SDD-H4 | Decisión H4 | Retener borrador; sin promote | §5d + H4-CANDIDATE |
+| T-SDD-H3-P07 | Recorrido de firma | Búsqueda #566; revisión; resultado por documento | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5c |
+| T-SDD-H3-P08 | Diseño + a11y | FlatLaf opt-in #568; acta/suite Orca | [F7-ACCESIBILIDAD.md](F7-ACCESIBILIDAD.md) · §5c |
+| T-SDD-H3-P09 | Distribución Linux | JAR/DEB cotejado; Arch=PKGBUILD | `packaging/arch/` · §3/§5c |
+| T-SDD-H3-P10 | Sede sintética | Devolución + validación T18 parcial | `portal-prueba` · §5c |
+| T-SDD-H3-P14 | Recuperación mínima | SAF accionables + cancelación sin éxito | [corte/P14-SAF-CATALOG.md](corte/P14-SAF-CATALOG.md) |
+| T-SDD-H3 | Hito H3 (acta + sede sintética) | Firma/devolución en lab; no sede real | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5c |
+| T-SDD-H2-P03a | Fragmentos por sesión | Dos sesiones no mezclan `request`/`toSend` | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5b · `FragmentIsolationTest` |
+| T-SDD-H2-P03b | WebSocket v3 con versión negociada | Manager propaga `ProtocolVersion` | §5b · `ProtocolVersionRetentionTest` |
+| T-SDD-H2-P03c | Versión sin estático global | `ThreadLocal` en despacho/`finally` | §5b |
+| T-SDD-H2-P02 | Identidad hasta autorización | Huella+almacén; T03 contexto/PIN | §5b · `SelectedCertificateIdentityTest` |
+| T-SDD-H2-P04 | Fixtures NSS / perfiles | Descubridor nativo-Snap-XDG | §5b · `FirefoxProfilePathDiscoveryTest` |
+| T-SDD-H2-P05 | PDF multifirma real | 2–3 firmantes sintéticos; revisión máxima | §5b · `PdfMultiSignerRevisionTest` |
+| T-SDD-H2-P06 | Inventario dependencias | SpongyCastle documentado; `make security-material` | [corte/P06-DEPENDENCY-INVENTORY.md](corte/P06-DEPENDENCY-INVENTORY.md) |
+| T-SDD-H2 | Hito H2 (tres invariantes) | Identidad, sesiones, PDF revisión máxima | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5b |
+| T-SDD-P01 | Manifiesto de corte y tres identidades de versión | SHA, Maven `1.9.2`, legible `1_9_1`, baseline `1.9.1` | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §1–3 |
+| T-SDD-P02 | Homónimos + fila omitida en el selector | Alias/huella de la fila visible | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5 |
+| T-SDD-P03 | Caracterizar v3 y aislamiento de fragmentos | Socket conserva versión; mezcla documentada | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §4–5 |
+| T-SDD-P05 | PDF campos permutados (helper) | Revisión firmada máxima | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5 |
+| T-SDD-P06 | Detector PEM benigno/positivo | `make security-material` | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5 |
 | T-P0 | Alineación de contrato de repositorio | README/SECURITY/CI P0 | PR [#1](https://github.com/Alexendros/clienteafirma/pull/1) |
 | T-P1-DOCS | Informes P1 (BC, tests, TLS, roadmap) | Docs bajo `docs/integration/` | PR [#2](https://github.com/Alexendros/clienteafirma/pull/2) |
 | T-BC | SpongyCastle → BouncyCastle 1.78.1 + harness | Build + F2 verdes en monorepo | PR [#3](https://github.com/Alexendros/clienteafirma/pull/3) |

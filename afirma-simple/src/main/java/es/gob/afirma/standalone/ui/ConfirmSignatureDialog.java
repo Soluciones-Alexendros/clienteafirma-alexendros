@@ -23,10 +23,19 @@ public class ConfirmSignatureDialog {
 	private Boolean result = null;
 
 	public ConfirmSignatureDialog(final Component parent, final int numDocuments) {
+		this(parent, numDocuments, null);
+	}
+
+	/**
+	 * @param parent Componente padre.
+	 * @param numDocuments N&uacute;mero de documentos.
+	 * @param identityReview Texto de revisi&oacute;n expl&iacute;cita (P07); puede ser {@code null}.
+	 */
+	public ConfirmSignatureDialog(final Component parent, final int numDocuments, final String identityReview) {
 
 		this.optionPane = new JOptionPane();
 		this.optionPane.setMessageType(JOptionPane.PLAIN_MESSAGE);
-		this.optionPane.setMessage(createPanel(numDocuments));
+		this.optionPane.setMessage(createPanel(numDocuments, identityReview));
 		this.optionPane.setOptions(new String[] {
 				SimpleAfirmaMessages.getString("ConfirmSignatureDialog.6"), //$NON-NLS-1$
 				SimpleAfirmaMessages.getString("ConfirmSignatureDialog.7") //$NON-NLS-1$
@@ -54,7 +63,7 @@ public class ConfirmSignatureDialog {
 				});
 	}
 
-	private Component createPanel(final int numDocuments) {
+	private Component createPanel(final int numDocuments, final String identityReview) {
 
 		final JPanel panel = new JPanel();
 		panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -66,6 +75,16 @@ public class ConfirmSignatureDialog {
 		else {
 			panel.add(new JLabel(SimpleAfirmaMessages.getString(
 					"ConfirmSignatureDialog.2", Integer.toString(numDocuments)))); //$NON-NLS-1$
+		}
+
+		if (identityReview != null && !identityReview.isEmpty()) {
+			panel.add(Box.createRigidArea(new Dimension(0, 8)));
+			panel.add(new JLabel(SimpleAfirmaMessages.getString("ConfirmSignatureDialog.8"))); //$NON-NLS-1$
+			final JLabel reviewLabel = new JLabel("<html>" + identityReview.replace("\n", "<br>") + "</html>"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$
+			reviewLabel.getAccessibleContext().setAccessibleName(
+				SimpleAfirmaMessages.getString("ConfirmSignatureDialog.8") //$NON-NLS-1$
+			);
+			panel.add(reviewLabel);
 		}
 
 		// Intrucciones

@@ -51,7 +51,7 @@ public class AfirmaWebSocketServer extends WebSocketServer {
 	/** Uno de los prefijos que puede presentar el mensaje de invocaci&oacute;n de una firma de lote. Versi&oacute;n 2. */
 	private static final String HEADER_BATCH_2 = "afirma://batch/?"; //$NON-NLS-1$
 
-	private static final ProtocolVersion MIN_PROTOCOL_VERSION = ProtocolVersion.getInstance(ProtocolVersion.VERSION_0);
+	private static final ProtocolVersion DEFAULT_V3 = ProtocolVersion.getInstance(ProtocolVersion.VERSION_3);
 
 	/**
 	 * M&aacute;ximo n&uacute;mero de milisegundos que puede estar el websocket abierto
@@ -75,6 +75,9 @@ public class AfirmaWebSocketServer extends WebSocketServer {
 
 	protected final WebSocketSessionValidator sessionValidator;
 
+	/** Versi&oacute;n de protocolo negociada para este servidor (P03). */
+	protected final ProtocolVersion protocolVersion;
+
 	private final ConcurrentMap<WebSocket, String> validatedSessions = new ConcurrentHashMap<>();
 
 	/**
@@ -84,7 +87,7 @@ public class AfirmaWebSocketServer extends WebSocketServer {
 	 * para usar el servicio.
 	 */
 	public AfirmaWebSocketServer(final int port, final String sessionId) {
-		this(port, sessionId, LocalChannelSessions.validator());
+		this(port, sessionId, DEFAULT_V3, LocalChannelSessions.validator());
 	}
 
 	/**
@@ -94,10 +97,33 @@ public class AfirmaWebSocketServer extends WebSocketServer {
 	 * @param sessionValidator Registro de sesiones del canal local.
 	 */
 	public AfirmaWebSocketServer(final int port, final String sessionId, final WebSocketSessionValidator sessionValidator) {
+		this(port, sessionId, DEFAULT_V3, sessionValidator);
+	}
+
+	/**
+	 * Genera un servidor websocket con versi&oacute;n de protocolo negociada.
+	 * @param port Puerto de escucha.
+	 * @param sessionId Identificador de sesi&oacute;n.
+	 * @param protocolVersion Versi&oacute;n negociada (v3 u otra soportada por esta clase).
+	 */
+	public AfirmaWebSocketServer(final int port, final String sessionId, final ProtocolVersion protocolVersion) {
+		this(port, sessionId, protocolVersion, LocalChannelSessions.validator());
+	}
+
+	/**
+	 * Genera un servidor websocket con versi&oacute;n negociada y registro de sesiones propio.
+	 * @param port Puerto de escucha.
+	 * @param sessionId Identificador de sesi&oacute;n.
+	 * @param protocolVersion Versi&oacute;n negociada.
+	 * @param sessionValidator Registro de sesiones del canal local.
+	 */
+	public AfirmaWebSocketServer(final int port, final String sessionId, final ProtocolVersion protocolVersion,
+			final WebSocketSessionValidator sessionValidator) {
 		super(new InetSocketAddress(port));
 		setReuseAddr(true);
 
 		this.sessionId = sessionId;
+		this.protocolVersion = protocolVersion != null ? protocolVersion : DEFAULT_V3;
 		this.sessionValidator = sessionValidator != null ? sessionValidator : LocalChannelSessions.validator();
 
 		// Nos aseguramos de que al cierre de la aplicacion, se dejara de escuchar en el puerto
@@ -111,6 +137,11 @@ public class AfirmaWebSocketServer extends WebSocketServer {
 				}
 			}
 		});
+	}
+
+	/** @return Versi&oacute;n de protocolo negociada de este servidor. */
+	ProtocolVersion getProtocolVersion() {
+		return this.protocolVersion;
 	}
 
 	/**
@@ -206,7 +237,10 @@ public class AfirmaWebSocketServer extends WebSocketServer {
 		final String used = this.validatedSessions.remove(ws);
 		if (used != null) {
 			this.sessionValidator.consume(used);
+			ChannelFragmentBuffers.discardSession(used);
+			return;
 		}
+		ChannelFragmentBuffers.discardSession(this.sessionId);
 	}
 
 	/**
@@ -290,7 +324,7 @@ public class AfirmaWebSocketServer extends WebSocketServer {
 
 		if (!guardSession(ws, message)) {
 			broadcast(
-				ProtocolInvocationLauncherErrorManager.getErrorMessage(MIN_PROTOCOL_VERSION, SimpleErrorCode.Request.INVALID_SESSION_ID),
+				ProtocolInvocationLauncherErrorManager.getErrorMessage(this.protocolVersion, SimpleErrorCode.Request.INVALID_SESSION_ID),
 				Collections.singletonList(ws)
 			);
 			return;
@@ -307,7 +341,7 @@ public class AfirmaWebSocketServer extends WebSocketServer {
 			final boolean batchOperation = message.startsWith(HEADER_BATCH_1) || message.startsWith(HEADER_BATCH_2);
 			setConnectionLostTimeout(batchOperation ? 240 : 60);
 			// Ejecutamos la peticion y devolvemos el resultado
-			broadcast(ProtocolInvocationLauncher.launch(message, MIN_PROTOCOL_VERSION, true), Collections.singletonList(ws));
+			broadcast(ProtocolInvocationLauncher.launch(message, this.protocolVersion, true), Collections.singletonList(ws));
 		}
 	}
 

@@ -56,7 +56,9 @@ for path in "${!allowed_hash[@]}"; do
   fail=1
 done
 
-credential_re='signtool.*\/p[[:space:]]+["'\'']?[^$%[:space:]"'\'']|storepass[[:space:]=:>]+["'\'']?[^$%[:space:]"'\'']|keypass[[:space:]=:>]+["'\'']?[^$%[:space:]"'\'']|<afirma\.keytool\.password>[^<$%]|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'
+# Un bloque PEM real lleva los cinco guiones de apertura/cierre.
+# Una mención de lectura (p. ej. awk '/BEGIN PRIVATE KEY/') no debe detener CI.
+credential_re='signtool.*\/p[[:space:]]+["'\'']?[^$%[:space:]"'\'']|storepass[[:space:]=:>]+["'\'']?[^$%[:space:]"'\'']|keypass[[:space:]=:>]+["'\'']?[^$%[:space:]"'\'']|<afirma\.keytool\.password>[^<$%]|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
 
 hits="$(git grep -nI -E "$credential_re" -- . ':!scripts/ci/crypto-material-allowlist.txt' || true)"
 if [[ -n "$hits" ]]; then

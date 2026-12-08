@@ -45,16 +45,20 @@ import javax.swing.JPopupMenu;
 import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
+import javax.swing.JTextField;
 import javax.swing.JTextPane;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.UIManager;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
 import es.gob.afirma.core.AOCancelledOperationException;
 import es.gob.afirma.core.keystores.NameCertificateBean;
+import es.gob.afirma.core.keystores.SelectedCertificateIdentity;
 import es.gob.afirma.core.prefs.KeyStorePreferencesManager;
 
 /** Di&aacute;logo de selecci&oacute;n de certificados con est&eacute;tica Windows 7. */
@@ -93,6 +97,11 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 	private final String dialogSubHeadline;
 
 	private CertificateLineView certLineView;
+
+	/** Campo de búsqueda local (P07 / CTT #566). */
+	private JTextField searchField;
+
+	private String searchQuery = ""; //$NON-NLS-1$
 
     private static boolean highContrast;
 
@@ -478,6 +487,23 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 		this.textMessagePanel.setBorder(null);
 		this.add(this.textMessagePanel, c);
 
+		c.insets = new Insets(4, 15, 4, 15);
+		c.gridy++;
+
+		this.searchField = new JTextField();
+		this.searchField.setFont(TEXT_FONT);
+		this.searchField.getAccessibleContext().setAccessibleName(
+			CertificateSelectionDialogMessages.getString("CertificateSelectionPanel.40") //$NON-NLS-1$
+		);
+		this.searchField.getAccessibleContext().setAccessibleDescription(
+			CertificateSelectionDialogMessages.getString("CertificateSelectionPanel.41") //$NON-NLS-1$
+		);
+		this.searchField.setToolTipText(
+			CertificateSelectionDialogMessages.getString("CertificateSelectionPanel.41") //$NON-NLS-1$
+		);
+		this.searchField.getDocument().addDocumentListener(newSearchDocumentListener());
+		this.add(this.searchField, c);
+
 		c.insets = new Insets(4, 15, 8, 15);
 		c.gridy++;
 
@@ -548,7 +574,24 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 		}
 	}
 
-	private static List<CertificateLine> createCertLines(
+	private DocumentListener newSearchDocumentListener() {
+		return new DocumentListener() {
+			@Override
+			public void insertUpdate(final DocumentEvent e) {
+				applySearchFilter();
+			}
+			@Override
+			public void removeUpdate(final DocumentEvent e) {
+				applySearchFilter();
+			}
+			@Override
+			public void changedUpdate(final DocumentEvent e) {
+				applySearchFilter();
+			}
+		};
+	}
+
+	static List<CertificateLine> createCertLines(
 			final NameCertificateBean[] certBeans,
 			final CertificateLineView view) {
 
@@ -562,10 +605,29 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 		    catch(final Exception e) {
 		        continue;
 		    }
+			bindCertificateLine(certLine, nameCert);
 			certLine.setPreferredSize(new Dimension(0, CERT_LIST_ELEMENT_HEIGHT));
 			certLines.add(certLine);
 		}
 		return certLines;
+	}
+
+	/** Enlaza bean e identidad a la fila visible (alias/huella pese a omisiones). */
+	static void bindCertificateLine(final CertificateLine certLine, final NameCertificateBean nameCert) {
+		certLine.setNameCertificateBean(nameCert);
+		try {
+			if (nameCert.getCertificate() != null) {
+				final String alias = nameCert.getAlias();
+				certLine.setSelectedIdentity(SelectedCertificateIdentity.from(
+					SelectedCertificateIdentity.storeIdFromPrefixedAlias(alias),
+					alias,
+					nameCert.getCertificate()
+				));
+			}
+		}
+		catch (final Exception ex) {
+			LOGGER.log(Level.FINE, "No se pudo calcular la huella de la fila de certificado", ex); //$NON-NLS-1$
+		}
 	}
 
 	/**
@@ -588,9 +650,15 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 	 * Actualiza la dimensi&oacute;n del di&aacute;logo, su texto y el listado de certificados.
 	 * @param certs Certificados que se deben mostrar.
 	 */
+	void applySearchFilter() {
+		this.searchQuery = this.searchField == null ? "" : this.searchField.getText(); //$NON-NLS-1$
+		updateCertListInfo(this.certificateBeans);
+	}
+
 	void updateCertListInfo(final NameCertificateBean[] certs) {
 
-		final List<CertificateLine> certLines = createCertLines(certs, this.certLineView);
+		List<CertificateLine> certLines = createCertLines(certs, this.certLineView);
+		certLines = CertificateSearchFilter.filterLines(certLines, this.searchQuery);
 
 		// Actualizamos el mensaje del dialogo en base al numero de certificados
 		// Mostramos un texto de cabecera si corresponde
@@ -664,7 +732,25 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 	/** Recupera el alias del certificado seleccionado.
 	 * @return Alias del certificado seleccionado o {@code null} si no se seleccion&oacute; ninguno. */
 	String getSelectedCertificateAlias() {
-		return this.selectedIndex == -1 ? null : this.certificateBeans[this.selectedIndex].getAlias();
+		return aliasOfVisibleSelection(this.certList);
+	}
+
+	/**
+	 * Resuelve el alias a partir de la fila visible seleccionada.
+	 * No usa el &iacute;ndice sobre el array completo de beans: las filas omitidas
+	 * por {@link #createCertLines} desalinear&iacute;an ese &iacute;ndice.
+	 * @param list Lista visible de certificados.
+	 * @return Alias del bean enlazado a la fila o {@code null}.
+	 */
+	static String aliasOfVisibleSelection(final JList<CertificateLine> list) {
+		if (list == null) {
+			return null;
+		}
+		final CertificateLine selected = list.getSelectedValue();
+		if (selected == null || selected.getNameCertificateBean() == null) {
+			return null;
+		}
+		return selected.getNameCertificateBean().getAlias();
 	}
 
 	/**

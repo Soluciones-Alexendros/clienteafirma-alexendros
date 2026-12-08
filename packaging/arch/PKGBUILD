@@ -1,0 +1,26 @@
+# Maintainer: Soluciones Alexendros <alexendros@proton.me>
+# P09 / SDD H3: formato Arch anunciado = PKGBUILD (makepkg local / Omarchy).
+# No publica en AUR. Tras construir el JAR:
+#   mvn -B -Denv=install -pl afirma-simple -am -Dmaven.test.skip=true package
+#   cp -f afirma-simple/target/autofirma.jar packaging/arch/autofirma.jar
+#   cd packaging/arch && makepkg -f
+
+pkgname=autofirma-alexendros
+pkgver=1.9.2
+pkgrel=1
+pkgdesc='Autofirma comunitaria (Alexendros) — cliente afirma:// (PKGBUILD H3)'
+arch=('any')
+url='https://github.com/Soluciones-Alexendros/clienteafirma-alexendros'
+license=('GPL-2.0-or-later')
+depends=('java-runtime>=17')
+optdepends=('firefox: navegador de la matriz SDD' 'chromium: navegador de la matriz SDD')
+options=('!strip')
+source=('autofirma.jar' 'autofirma.sh' 'autofirma.desktop')
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm644 "${srcdir}/autofirma.jar" "${pkgdir}/usr/lib/Autofirma/autofirma.jar"
+  install -Dm755 "${srcdir}/autofirma.sh" "${pkgdir}/usr/bin/autofirma"
+  install -Dm644 "${srcdir}/autofirma.desktop" \
+    "${pkgdir}/usr/share/applications/autofirma.desktop"
+}
