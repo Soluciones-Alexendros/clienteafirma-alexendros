@@ -524,19 +524,13 @@ public final class MozillaKeyStoreUtilities {
 		if (Platform.OS.MACOSX.equals(Platform.getOS())) {
 			return Platform.getUserHome() + "/Library/Application Support/Firefox/profiles.ini"; //$NON-NLS-1$
 		}
-		// Linux / UNIX
-
-		// Directorio en sistemas Ubuntu
-		if (new File(Platform.getUserHome() + "/snap/firefox/common/.mozilla/firefox/profiles.ini").isFile()) { //$NON-NLS-1$
-			return Platform.getUserHome() + "/snap/firefox/common/.mozilla/firefox/profiles.ini"; //$NON-NLS-1$
+		// Linux / UNIX — descubrimiento unificado nativo / Snap / XDG (P04)
+		final File discovered = FirefoxProfilePathDiscovery.firstReadableProfilesIni(
+			new File(Platform.getUserHome())
+		);
+		if (discovered != null) {
+			return discovered.getAbsolutePath();
 		}
-
-		// Directorio de Firefox 147 y superiores
-		if (new File(Platform.getUserHome() + "/.config/mozilla/firefox/profiles.ini").isFile()) { //$NON-NLS-1$
-			return Platform.getUserHome() + "/.config/mozilla/firefox/profiles.ini"; //$NON-NLS-1$
-		}
-
-		// Directorio por defecto
 		return Platform.getUserHome() + "/.mozilla/firefox/profiles.ini"; //$NON-NLS-1$
 	}
 
