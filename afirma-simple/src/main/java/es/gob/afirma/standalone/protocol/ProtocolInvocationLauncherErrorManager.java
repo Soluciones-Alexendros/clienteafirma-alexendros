@@ -299,6 +299,9 @@ final class ProtocolInvocationLauncherErrorManager {
 					+ AUTOFIRMA_ERROR_PREFIX + errorCode.getCode() + ": " + message); //$NON-NLS-1$
 		}
 		else {
+			// Deja rastro del codigo real: el texto puede ser generico.
+			LOGGER.warning("Se muestra al usuario el error " //$NON-NLS-1$
+					+ getErrorCodeWithPrefix(errorCode) + ": " + message); //$NON-NLS-1$
 			// En macOS reclamamos el foco
 			if (Platform.OS.MACOSX.equals(Platform.getOS())) {
 				MacUtils.focusApplication();
@@ -359,7 +362,7 @@ final class ProtocolInvocationLauncherErrorManager {
 			message = ProtocolMessages.getTargetString(textKey, "Error.1XXXXX"); //$NON-NLS-1$
 		} else if (errorCode.checkType(ErrorCode.ERROR_INTERNAL)) {
 			message = ProtocolMessages.getTargetString(textKey, "Error.2XXXXX"); //$NON-NLS-1$
-		} if (errorCode.checkType(ErrorCode.ERROR_THIRD_PARTY)) {
+		} else if (errorCode.checkType(ErrorCode.ERROR_THIRD_PARTY)) {
 			message = ProtocolMessages.getTargetString(textKey, "Error.3XXXXX"); //$NON-NLS-1$
 		} else if (errorCode.checkType(ErrorCode.ERROR_COMMUNICATION)) {
 			message = ProtocolMessages.getTargetString(textKey, "Error.4XXXXX"); //$NON-NLS-1$
@@ -375,8 +378,10 @@ final class ProtocolInvocationLauncherErrorManager {
 			message = ProtocolMessages.getTargetString(textKey, "Error"); //$NON-NLS-1$
 		}
 
-		if (message == null) {
-			message = errorCode.getDescription();
+		if (message == null || message.startsWith("!")) { //$NON-NLS-1$
+			final String description = errorCode.getDescription();
+			message = (description != null ? description : "Se ha producido un error en la peticion") //$NON-NLS-1$
+					+ " (" + getErrorCodeWithPrefix(errorCode) + ")"; //$NON-NLS-1$ //$NON-NLS-2$
 		}
 
 		return message;

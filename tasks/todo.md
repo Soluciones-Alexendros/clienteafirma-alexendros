@@ -1,22 +1,18 @@
 # SDD — AutoFirma Alexendros
 
-Contrato: [docs/SDD.md](../docs/SDD.md) · Manifiesto: [docs/corte/MANIFIESTO.md](../docs/corte/MANIFIESTO.md)
+Contrato: [docs/SDD.md](../docs/SDD.md) · Manifiesto: [docs/corte/MANIFIESTO.md](../docs/corte/MANIFIESTO.md) · Candidata: [docs/corte/H4-CANDIDATE.md](../docs/corte/H4-CANDIDATE.md)
 
-## Primer lote (cerrado)
+## Primer lote / H2 / H3 (cerrados)
 
-- [x] Persist SDD + P01 manifesto + P02/P03/P05/P06 primer lote
-- [x] Checkpoint lote 1 in manifesto §5
+- [x] Lote 1, H2 invariantes, H3 integración
 
-## H2 · Corrección de invariantes (cerrado)
+## H4 · Candidato congelado
 
-- [x] Close lote-1 board in TASKS; open H2 block
-- [x] P03: session-scoped fragment buffers + isolation regression
-- [x] P03: propagate ProtocolVersion to WebSocket v3
-- [x] P03: negotiated version without global static for dispatch/retry
-- [x] P02: fingerprint+store through authorize; T03 context/PIN cancel
-- [x] P04: NSS synthetic profile fixtures + unified path discovery
-- [x] P05: real multi-signer PDF with permuted field names
-- [x] P06: JAR/SpongyCastle inventory + DSS status; security-material green
-- [x] H2 manifesto evidence; declare H2 only when three invariants hold
+- [x] Open H4 board in TASKS + todo
+- [x] Pre-gates: T18 installed client, D7 DSS/Trivy+SC, D8 a11y/Orca
+- [x] Freeze SHA, dual build, DEB+PKGBUILD, SBOM, SHA256SUMS, H4-CANDIDATE.md
+- [x] Draft remote v1.9.2-sdd-h4 — **pendiente de sí** (documentado; no tag/push)
+- [x] D1–D10 matrix bound to candidate digests (§5d)
+- [x] H4 decision: **retener / no promote**
 
-Doors D1–D10 remain open. P07–P11 out of H2 scope.
+Remaining: operator «sí» to create draft tag `v1.9.2-sdd-h4`; then re-check D1/D10. Do not set `isDraft=false`.

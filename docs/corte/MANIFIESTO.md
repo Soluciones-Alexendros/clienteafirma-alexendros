@@ -2,7 +2,7 @@
 
 **Fecha de cálculo:** 2026-12-08  
 **Contrato:** [docs/SDD.md](../SDD.md)  
-**Candidato:** `pendiente` (sin tag nuevo en esta oleada)
+**Candidato:** `1.9.2-sdd-h4-local` (dossier [H4-CANDIDATE.md](H4-CANDIDATE.md); tag remoto `v1.9.2-sdd-h4` pendiente de sí)
 
 Ninguna puerta D1–D10 obtiene PASA por este manifiesto. Los estados «Hecho» de F0–F10 son históricos y no sustituyen evidencia de candidata.
 
@@ -66,18 +66,18 @@ RPM, Flatpak y AppImage del borrador quedan fuera de la matriz anunciada del pri
 
 ## 3. Matriz del primer perfil (celdas en OMITIDO)
 
-Formato Arch: **por seleccionar** (P01/P09). Perfil anunciado: Debian/Ubuntu x86-64 + DEB; Arch x86-64 + formato pendiente.
+Formato Arch: **PKGBUILD** (`packaging/arch/`, P09 H3). Perfil anunciado: Debian/Ubuntu x86-64 + DEB; Arch x86-64 + PKGBUILD. Sin publicación AUR.
 
 | Sistema | Arquitectura | Formato | Navegador | JDK runtime | Flujo | Estado |
 |---------|--------------|---------|-----------|-------------|-------|--------|
-| Debian/Ubuntu | x86-64 | DEB | Firefox | 21 (propuesto) / 8 build | Escritorio local | OMITIDO |
+| Debian/Ubuntu | x86-64 | DEB | Firefox | 21 (propuesto) / 8 build | Escritorio local | OMITIDO (instalación limpia T16) |
 | Debian/Ubuntu | x86-64 | DEB | Chromium | 21 (propuesto) / 8 build | Escritorio local | OMITIDO |
-| Debian/Ubuntu | x86-64 | DEB | Firefox | 21 (propuesto) / 8 build | Portal → cliente | OMITIDO |
+| Debian/Ubuntu | x86-64 | DEB | Firefox | 21 (propuesto) / 8 build | Portal → cliente | OMITIDO (cliente instalado) |
 | Debian/Ubuntu | x86-64 | DEB | Chromium | 21 (propuesto) / 8 build | Portal → cliente | OMITIDO |
-| Arch | x86-64 | por seleccionar | Firefox | 21 (propuesto) / 8 build | Escritorio local | OMITIDO |
-| Arch | x86-64 | por seleccionar | Chromium | 21 (propuesto) / 8 build | Escritorio local | OMITIDO |
-| Arch | x86-64 | por seleccionar | Firefox | 21 (propuesto) / 8 build | Portal → cliente | OMITIDO |
-| Arch | x86-64 | por seleccionar | Chromium | 21 (propuesto) / 8 build | Portal → cliente | OMITIDO |
+| Arch | x86-64 | PKGBUILD | Firefox | 21 (propuesto) / 8 build | Escritorio local | OMITIDO (makepkg verificado en lab; no instalado como sistema) |
+| Arch | x86-64 | PKGBUILD | Chromium | 21 (propuesto) / 8 build | Escritorio local | OMITIDO |
+| Arch | x86-64 | PKGBUILD | Firefox | 21 (propuesto) / 8 build | Portal → cliente | parcial lab (sede sintética + Firefox presente) |
+| Arch | x86-64 | PKGBUILD | Chromium | 21 (propuesto) / 8 build | Portal → cliente | parcial lab (sede sintética + Chromium presente) |
 
 Fuera de lo anunciado en esta candidata: ARM64, macOS, Windows, RPM, Flatpak, AppImage, Edge, DNIe, PKCS#11, servicios remotos.
 
@@ -154,3 +154,86 @@ Fecha de ejecución: 2026-12-08. Host: Omarchy / x86_64. **D1–D10 siguen abier
 ### Declaración de hito H2
 
 Los **tres invariantes** de [SDD.md](../SDD.md) §7 / plan H2 quedan **demostrados** con los ensayos de la tabla anterior. El candidato de publicación y las puertas D1–D10 **no** se cierran en esta oleada.
+
+## 5c. Evidencia oleada H3 · Integración del producto
+
+Fecha de ejecución: 2026-12-08. Host: Omarchy / x86_64 · Firefox 161 · Chromium 158 · `makepkg` disponible. **D1–D10 siguen abiertas**.
+
+### Criterio H3 (SDD §7)
+
+| Requisito | Evidencia | Estado |
+|-----------|-----------|--------|
+| Acta por flujo local + portal→cliente (lab) | Este §5c + [F7-ACCESIBILIDAD.md](../F7-ACCESIBILIDAD.md) H3; versiones anotadas | **demostrado en laboratorio** (no sede real) |
+| Firma / devolución a sede sintética (T18 parcial) | `packaging/portal-prueba/index.html` + `scripts/p10-synthetic-sede-selftest.sh` + `make interop-selftest` | **demostrado** (registro invoke→return; cripto vía interop; cliente *instalado* OMITIDO) |
+| Arch = PKGBUILD | `packaging/arch/PKGBUILD`; `makepkg -f` compiló `autofirma-alexendros 1.9.2-1` en lab | **anunciado**; celdas install siguen OMITIDO |
+| Orca | Suite `make test-accessibility` → OMITIDO (sin pytest); sesión humana OMITIDO | D8 **no** PASA |
+| Ninguna D1–D10 PASA solo por H3 | — | cumplido |
+
+### Ensayos H3
+
+| Ensayo | Comando | Código | Estado | Notas |
+|--------|---------|--------|--------|-------|
+| P07 búsqueda #566 | `mvn -B -Denv=install -pl afirma-ui-core-jse-keystores -am -Dtest=CertificateSearchFilterTest,OmittedRowSelectionTest -Dsurefire.failIfNoSpecifiedTests=false test` | 0 | PASA | 2+1 tests; filtro local |
+| P07 resultado/origen/PIN | `mvn -B -Denv=install -pl afirma-simple -Dtest=DocumentSignOutcomeTest …` | 0 | PASA | 4 tests; local vs sede; cancelación sin éxito |
+| P08 FlatLaf opt-in | `… -Dtest=LookAndFeelManagerThemeCommandTest` | 0 | PASA | opt-in off por defecto; sin flatlaf en CP → no aplica |
+| P08 a11y suite | `make test-accessibility` | 0 | OMITIDO | pytest ausente en host |
+| P09 cotejo JAR/DEB | `bash scripts/p09-cotejo-jar-deb.sh` | 0 | PASA (path) | digests distintos vs DEB 1.9.1; ruta `/usr/lib/Autofirma/autofirma.jar` confirmada |
+| P09 makepkg | `cd packaging/arch && makepkg -f` (tras copiar JAR) | 0 | PASA | paquete local; no AUR |
+| P10 sede sintética | `bash scripts/p10-synthetic-sede-selftest.sh` | 0 | PASA | portal + `interop-selftest` |
+| P10 cliente instalado | — | — | OMITIDO | no se instaló DEB/PKG en sistema para T18 estricto |
+| P14 SAF | [P14-SAF-CATALOG.md](P14-SAF-CATALOG.md) + `DocumentSignOutcomeTest` | 0 | PASA | catálogo mínimo |
+| DSS Trivy | run `47823161380` | failure | FALLA externo | D7 pendiente |
+
+### Atribución P15 (oleada)
+
+| Aporte | PR-origen CTT | Notas |
+|--------|---------------|-------|
+| Búsqueda selector | #566 | filtro local en `CertificateSearchFilter` / campo UI |
+| FlatLaf piloto | #568 | `-Dautofirma.flatlaf=true`; no promovido |
+| Empaquetado Arch | — | PKGBUILD comunitario Alexendros |
+
+### Declaración de hito H3
+
+Quedan demostrados en laboratorio: (1) recorrido de firma con búsqueda/revisión/resultado por documento, (2) sede sintética con invocación y **devolución** validada en registro + interop-selftest, (3) Arch anunciado como PKGBUILD. **No** se afirma aceptación por sede pública. **No** se cierran D1–D10 ni P11/publicación.
+
+## 5d. Evidencia oleada H4 · Candidato congelado (P11)
+
+Fecha: 2026-12-08. Dossier: [H4-CANDIDATE.md](H4-CANDIDATE.md). Artefactos locales: `dist/h4-candidate/` (gitignored). Comando: `bash scripts/h4-freeze-and-pregates.sh` → 0.
+
+### Identidad del candidato
+
+| Campo | Valor |
+|-------|-------|
+| Candidata | `1.9.2-sdd-h4-local` |
+| Tag previsto | `v1.9.2-sdd-h4` |
+| Base commit | `59e52bdc1ba3af92d9decd3febc36b67bbdde263` |
+| JAR SHA-256 | `70d523ec6ff38571150ea905a4be05b333d563a953a794339f08159fa6e068e3` |
+| DEB SHA-256 | `d26c212c1091be6535cf2c68a38e72d858c940ff92c5454bad1f2a00fb600697` |
+| PKG SHA-256 | `cea70727123ea7c1fecbbb191f65d942cb182aefb0abb87321a6832eb8c298b9` |
+| SBOM SHA-256 | `516ab35189d1b1a343f21bf8c10ec0bd7a9bb7e1ac544bf901b3322ae63aa75f` |
+| Draft remoto | **pendiente de sí** (sin tag/push en esta oleada) |
+
+### Matriz D1–D10 (ligada a digests locales)
+
+| Puerta | Estado | Evidencia / motivo |
+|--------|--------|---------------------|
+| D1 Identidad | **OMITIDO** | Tag firmado `v1.9.2-sdd-h4` no creado (espera sí); candidata local documentada |
+| D2 Construcción | **PASA** (parcial lab) | T22 dual JAR idéntico; SBOM `bom.json`; SUMS; draft GitHub aún no |
+| D3 Firma válida | **PASA** (lab previo) | H2 `PdfMultiSignerRevisionTest` + corpus F2 histórico; no re-ejecución completa H4 |
+| D4 Identidad/consentimiento | **PASA** (lab) | H2 `SelectedCertificateIdentityTest` + H3 cancelación/`DocumentSignOutcomeTest` |
+| D5 Integración | **PASA** (parcial) | Sede sintética + prefix install; canal navegador/handler OS **OMITIDO** |
+| D6 Paquetes | **PASA** (parcial) | DEB+PKGBUILD construidos; install sistema/update/coexistencia **OMITIDO**; AppImage/RPM/Flatpak **NO APLICA** |
+| D7 Seguridad | **FALLA** | Trivy DSS `47823161380`; SC contener; excepción abierta hasta promote |
+| D8 Accesibilidad | **OMITIDO** | suite pytest + Orca humano ausentes |
+| D9 Operación | **PASA** (parcial) | P14 catálogo + cancelación sin éxito; T20 rendimiento **OMITIDO** |
+| D10 Distribución | **OMITIDO** | sin draft público de este SHA; retirada no ensayada; promote prohibido en H4 |
+
+### Draft remoto
+
+No ejecutado. Requiere sí explícito del operador. Tras sí: tag `v1.9.2-sdd-h4` + `release.yml` draft + verificar `isDraft=true`.
+
+### Decisión H4
+
+**Retener / no promover.** Referencias: este §5d + [H4-CANDIDATE.md](H4-CANDIDATE.md). Cero promote (`T-REL-192-PUB` sigue pendiente). Reabrir D1/D7/D8/D10 antes de cualquier candidata publicable.
+
+Constancia: mantenedor Alexendros · 2026-12-08 · sin firma criptográfica de publicación (decisión documental de retener).

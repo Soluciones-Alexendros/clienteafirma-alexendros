@@ -107,9 +107,48 @@ public final class LookAndFeelManager {
 
     }
 
+    /**
+     * Propiedad de sistema para piloto FlatLaf (P08 / CTT #568).
+     * Valor {@code true} intenta cargar FlatLightLaf por reflexi&oacute;n; no cambia el default.
+     */
+    public static final String FLATLAF_OPT_IN_PROPERTY = "autofirma.flatlaf"; //$NON-NLS-1$
+
     /** Establece el decorado de la aplicaci&oacute;n si no se ha hecho ya. */
     public static void applyLookAndFeel() {
     	applyLookAndFeel(false);
+    }
+
+    /**
+     * Indica si el piloto FlatLaf est&aacute; solicitado (opt-in).
+     * @return {@code true} si {@code -Dautofirma.flatlaf=true}.
+     */
+    public static boolean isFlatLafOptInRequested() {
+    	return Boolean.parseBoolean(System.getProperty(FLATLAF_OPT_IN_PROPERTY, "false")); //$NON-NLS-1$
+    }
+
+    /**
+     * Intenta aplicar FlatLaf sin dependencia Maven obligatoria (piloto H3).
+     * @return {@code true} si se aplic&oacute; FlatLightLaf.
+     */
+    static boolean tryApplyFlatLafPilot() {
+    	if (!isFlatLafOptInRequested()) {
+    		return false;
+    	}
+    	try {
+    		final Class<?> flatLight = Class.forName("com.formdev.flatlaf.FlatLightLaf"); //$NON-NLS-1$
+    		final Object laf = flatLight.getDeclaredConstructor().newInstance();
+    		UIManager.setLookAndFeel((javax.swing.LookAndFeel) laf);
+    		LOGGER.info("LookAndFeel FlatLaf aplicado (piloto opt-in -Dautofirma.flatlaf=true, CTT #568)"); //$NON-NLS-1$
+    		return true;
+    	}
+    	catch (final ClassNotFoundException e) {
+    		LOGGER.warning("FlatLaf solicitado pero no est\u00E1 en el classpath; se conserva el tema del sistema/Nimbus"); //$NON-NLS-1$
+    		return false;
+    	}
+    	catch (final Exception e) {
+    		LOGGER.warning("No se pudo aplicar FlatLaf piloto: " + e); //$NON-NLS-1$
+    		return false;
+    	}
     }
 
     /**
@@ -128,6 +167,9 @@ public final class LookAndFeelManager {
     	// usaremos el LookAndFeel del sistema
         final boolean useSystemLookAndFeel = WINDOWS_HIGH_CONTRAST || LARGE_FONT || GNOME_DARK_MODE;
 
+        // UIDefaults centralizados del recorrido de firma (P08)
+        applySigningUiDefaults();
+
         if (!useSystemLookAndFeel) {
             UIManager.put("Button.defaultButtonFollowsFocus", Boolean.TRUE); //$NON-NLS-1$
             UIManager.put("RootPane.background", DEFAULT_COLOR); //$NON-NLS-1$
@@ -137,6 +179,11 @@ public final class LookAndFeelManager {
             UIManager.put("InternalFrame.background", DEFAULT_COLOR); //$NON-NLS-1$
             UIManager.put("Label.background", DEFAULT_COLOR); //$NON-NLS-1$
             UIManager.put("PopupMenuSeparator.background", DEFAULT_COLOR); //$NON-NLS-1$
+        }
+
+        if (tryApplyFlatLafPilot()) {
+        	applied = true;
+        	return;
         }
 
         JFrame.setDefaultLookAndFeelDecorated(true);
@@ -174,6 +221,15 @@ public final class LookAndFeelManager {
         }
 
         applied = true;
+    }
+
+    /**
+     * Valores visuales compartidos del recorrido selector → confirmaci&oacute;n → resultado (P08).
+     */
+    static void applySigningUiDefaults() {
+    	UIManager.put("autofirma.signing.focusColor", DEFAULT_COLOR); //$NON-NLS-1$
+    	UIManager.put("autofirma.signing.panelBackground", DEFAULT_COLOR); //$NON-NLS-1$
+    	UIManager.put("autofirma.signing.secondaryBackground", SECUNDARY_COLOR); //$NON-NLS-1$
     }
 
     //Define el look and feel

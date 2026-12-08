@@ -89,6 +89,10 @@ packaging/flatpak-repo/
 packaging/*.deb
 packaging/*.rpm
 packaging/*.flatpak
+packaging/arch/pkg/
+packaging/arch/src/
+packaging/arch/*.pkg.tar*
+packaging/arch/autofirma.jar
 vectors/out/
 vectors/manifest/latest.txt
 tests/**/target/

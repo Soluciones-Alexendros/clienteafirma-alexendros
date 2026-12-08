@@ -16,9 +16,9 @@
 
 | ID | Tarea | Criterio | Evidencia |
 |----|-------|----------|-----------|
-| — | Siguiente oleada (P07–P11 fuera de H2) | Ver SDD §6+ | — |
+| T-SDD-H4-DRAFT | Draft remoto `v1.9.2-sdd-h4` | Tras **sí** operador; `isDraft=true` | [corte/H4-CANDIDATE.md](corte/H4-CANDIDATE.md) |
 
-Hito H2 cerrado en manifiesto §5b. D1–D10 siguen abiertas.
+H4 local cerrado (§5d): **retener, no promover**. D7 FALLA; D1/D8/D10 OMITIDO hasta tag/draft.
 
 ---
 
@@ -26,6 +26,16 @@ Hito H2 cerrado en manifiesto §5b. D1–D10 siguen abiertas.
 
 | ID | Tarea | Criterio | Evidencia |
 |----|-------|----------|-----------|
+| T-SDD-H4-PRE | Pre-gates T18/D7/D8 | Prefix install; DSS/SC; a11y | [corte/H4-CANDIDATE.md](corte/H4-CANDIDATE.md) |
+| T-SDD-H4-P11 | Freeze + artefactos | Dual build, DEB+PKGBUILD, SBOM, SUMS | `scripts/h4-freeze-and-pregates.sh` |
+| T-SDD-H4-DOORS | Matriz D1–D10 | Ligada a digests locales | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5d |
+| T-SDD-H4 | Decisión H4 | Retener borrador; sin promote | §5d + H4-CANDIDATE |
+| T-SDD-H3-P07 | Recorrido de firma | Búsqueda #566; revisión; resultado por documento | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5c |
+| T-SDD-H3-P08 | Diseño + a11y | FlatLaf opt-in #568; acta/suite Orca | [F7-ACCESIBILIDAD.md](F7-ACCESIBILIDAD.md) · §5c |
+| T-SDD-H3-P09 | Distribución Linux | JAR/DEB cotejado; Arch=PKGBUILD | `packaging/arch/` · §3/§5c |
+| T-SDD-H3-P10 | Sede sintética | Devolución + validación T18 parcial | `portal-prueba` · §5c |
+| T-SDD-H3-P14 | Recuperación mínima | SAF accionables + cancelación sin éxito | [corte/P14-SAF-CATALOG.md](corte/P14-SAF-CATALOG.md) |
+| T-SDD-H3 | Hito H3 (acta + sede sintética) | Firma/devolución en lab; no sede real | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5c |
 | T-SDD-H2-P03a | Fragmentos por sesión | Dos sesiones no mezclan `request`/`toSend` | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5b · `FragmentIsolationTest` |
 | T-SDD-H2-P03b | WebSocket v3 con versión negociada | Manager propaga `ProtocolVersion` | §5b · `ProtocolVersionRetentionTest` |
 | T-SDD-H2-P03c | Versión sin estático global | `ThreadLocal` en despacho/`finally` | §5b |

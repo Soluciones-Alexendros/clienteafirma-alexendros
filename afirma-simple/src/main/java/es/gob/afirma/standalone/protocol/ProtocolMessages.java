@@ -26,6 +26,8 @@ final class ProtocolMessages {
 
 	private static final String BUNDLE_NAME = "properties.protocolmessages.protocolmessages"; //$NON-NLS-1$
 	private static final String BUNDLE_BASENAME = "protocolmessages"; //$NON-NLS-1$
+	/** Idioma de respaldo cuando el locale del sistema no esta soportado (p. ej. es_MX). */
+	private static final Locale SPANISH_LOCALE = new Locale("es", "ES"); //$NON-NLS-1$ //$NON-NLS-2$
 	private static ResourceBundle RESOURCE_BUNDLE;
 	private static final Logger LOGGER = Logger.getLogger("es.gob.afirma"); //$NON-NLS-1$
 
@@ -38,26 +40,23 @@ final class ProtocolMessages {
 	}
 
 	static String getString(final String key) {
-		try {
-			return RESOURCE_BUNDLE.getString(key);
-		}
-		catch (final Exception e) {
+		final ResourceBundle bundle = RESOURCE_BUNDLE;
+		if (bundle != null) {
 			try {
-				final Locale baseLocale = LanguageManager.readMetadataBaseLocale(Locale.getDefault());
-				final ResourceBundle temporalBundle;
-
-				if (LanguageManager.isDefaultLocale(baseLocale)) {
-					temporalBundle = ResourceBundle.getBundle(BUNDLE_NAME, baseLocale);
-				} else {
-					temporalBundle = setImportedLangResource();
-				}
-
-				return temporalBundle.getString(key);
-
-			} catch (final Exception e1) {
-				return '!' + key + '!';
+				return bundle.getString(key);
+			} catch (final Exception e) {
+				// Se prueba el bundle de respaldo
 			}
 		}
+		final ResourceBundle fallback = getFallbackBundle();
+		if (fallback != null) {
+			try {
+				return fallback.getString(key);
+			} catch (final Exception e) {
+				// Sin traduccion para la clave
+			}
+		}
+		return '!' + key + '!';
 	}
 
 	/**
@@ -73,33 +72,7 @@ final class ProtocolMessages {
      * @return Recurso textual con las subcadenas sustituidas.
      */
     public static String getString(final String key, final String... params) {
-
-        String text;
-        try {
-            text = RESOURCE_BUNDLE.getString(key);
-        }
-        catch (final Exception e) {
-        	if(!LanguageManager.isDefaultLocale(Locale.getDefault())) {
-        		try {
-					final Locale baseLocale = LanguageManager.readMetadataBaseLocale(Locale.getDefault());
-					final ResourceBundle temporalBundle;
-
-					if(LanguageManager.isDefaultLocale(baseLocale)) {
-						temporalBundle = ResourceBundle.getBundle(BUNDLE_NAME, baseLocale);
-					} else {
-						temporalBundle = setImportedLangResource();
-					}
-
-					text = temporalBundle.getString(key);
-
-				} catch (final Exception e1) {
-					return '!' + key + '!';
-				}
-        	}
-
-			return '!' + key + '!';
-        }
-
+        String text = getString(key);
         if (params != null && params.length > 0) {
             for (int i = 0; i < params.length; i++) {
             	if (params[i] != null) {
@@ -107,7 +80,6 @@ final class ProtocolMessages {
             	}
             }
         }
-
         return text;
     }
 
@@ -118,30 +90,84 @@ final class ProtocolMessages {
 	 * @return Cadena indicada, cadena de respaldo o o cadena por defecto si no se encuentran las anteriores.
 	 */
 	static String getTargetString(final String key, final String fallbackKey) {
-		try {
-			return RESOURCE_BUNDLE.getString(key);
+		final ResourceBundle bundle = RESOURCE_BUNDLE;
+		if (bundle != null) {
+			try {
+				return bundle.getString(key);
+			} catch (final Exception e) {
+				// Se prueba el bundle de respaldo
+			}
 		}
-		catch (final Exception e) {
-			return getString(fallbackKey);
+		final ResourceBundle fallback = getFallbackBundle();
+		if (fallback != null) {
+			try {
+				return fallback.getString(key);
+			} catch (final Exception e) {
+				// Se usa la clave de familia
+			}
 		}
+		return getString(fallbackKey);
 	}
 
     /** Cambia la localizaci&oacute;n a la establecida por defecto. */
     public static void updateLocale() {
-    	if (LanguageManager.isDefaultLocale(Locale.getDefault()) && !LanguageManager.existDefaultLocaleNewVersion()) {
-    		RESOURCE_BUNDLE = ResourceBundle.getBundle(BUNDLE_NAME, Locale.getDefault());
-    	} else {
-    		RESOURCE_BUNDLE = setImportedLangResource();
+    	final Locale current = Locale.getDefault();
+    	try {
+    		if (LanguageManager.isDefaultLocale(current) && !LanguageManager.existDefaultLocaleNewVersion()) {
+    			RESOURCE_BUNDLE = ResourceBundle.getBundle(BUNDLE_NAME, current);
+    		} else {
+    			final ResourceBundle imported = setImportedLangResource();
+    			if (imported != null) {
+    				RESOURCE_BUNDLE = imported;
+    			} else if (LanguageManager.isDefaultLocale(current)) {
+    				RESOURCE_BUNDLE = ResourceBundle.getBundle(BUNDLE_NAME, current);
+    			} else {
+    				// Locale no soportado (p. ej. es_MX): usar el idioma de respaldo.
+    				RESOURCE_BUNDLE = ResourceBundle.getBundle(BUNDLE_NAME, SPANISH_LOCALE);
+    			}
+    		}
+    	} catch (final Exception e) {
+    		LOGGER.severe("No se pudo cargar el bundle de protocolmessages: " + e); //$NON-NLS-1$
+    		RESOURCE_BUNDLE = null;
     	}
     }
 
+    /**
+     * Bundle de respaldo para claves ausentes o locales no soportados.
+     * @return Bundle del idioma base declarado o, en su defecto, es_ES.
+     */
+    private static ResourceBundle getFallbackBundle() {
+    	final Locale current = Locale.getDefault();
+    	try {
+    		final Locale baseLocale = LanguageManager.readMetadataBaseLocale(current);
+    		if (baseLocale != null && LanguageManager.isDefaultLocale(baseLocale)) {
+    			return ResourceBundle.getBundle(BUNDLE_NAME, baseLocale);
+    		}
+    	} catch (final Exception e) {
+    		// Sin metadatos de idioma importado
+    	}
+    	if (!SPANISH_LOCALE.equals(current)) {
+    		try {
+    			return ResourceBundle.getBundle(BUNDLE_NAME, SPANISH_LOCALE);
+    		} catch (final Exception e) {
+    			// Sin bundle en espanol
+    		}
+    	}
+    	return null;
+    }
+
     private static ResourceBundle setImportedLangResource() {
-    	final File localeDir = new File(LanguageManager.getLanguagesDir(), Locale.getDefault().getLanguage() + "_" + Locale.getDefault().getCountry()); //$NON-NLS-1$
-		final File file = new File(localeDir, BUNDLE_BASENAME + "_" + Locale.getDefault().getLanguage() + "_" + Locale.getDefault().getCountry() + ".properties"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+    	final File languagesDir = LanguageManager.getLanguagesDir();
+    	if (languagesDir == null) {
+    		return null;
+    	}
+    	final Locale current = Locale.getDefault();
+    	final File localeDir = new File(languagesDir, current.getLanguage() + "_" + current.getCountry()); //$NON-NLS-1$
+		final File file = new File(localeDir, BUNDLE_BASENAME + "_" + current.getLanguage() + "_" + current.getCountry() + ".properties"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
         try (InputStreamReader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
         	return new PropertyResourceBundle(reader);
         } catch (final FileNotFoundException e) {
-			LOGGER.severe("Recurso para protocolmessages no encontrado: "+ e); //$NON-NLS-1$
+			LOGGER.fine("Sin traduccion importada para protocolmessages: " + e); //$NON-NLS-1$
 		} catch (final IOException e) {
 			LOGGER.severe("Error al leer el recurso para protocolmessages: "+ e); //$NON-NLS-1$
 		}

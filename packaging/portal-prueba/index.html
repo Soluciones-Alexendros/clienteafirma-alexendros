@@ -2,34 +2,112 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <title>Portal de prueba afirma:// — Autofirma-2026 F6</title>
+  <title>Sede sintética Autofirma — SDD H3 / P10</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
-    code { background: #f4f4f4; padding: 0.1em 0.3em; }
-    button { font-size: 1.1rem; padding: 0.5rem 1rem; }
+    body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; }
+    code, pre { background: #f4f4f4; padding: 0.15em 0.35em; }
+    pre { padding: 0.75rem; overflow: auto; }
+    button { font-size: 1.05rem; padding: 0.5rem 1rem; margin-right: 0.5rem; }
+    .ok { color: #0a7; }
+    .err { color: #a20; }
+    label { display: block; margin-top: 0.75rem; }
+    input[type=text] { width: 100%; max-width: 36rem; padding: 0.35rem; }
   </style>
 </head>
 <body>
-  <h1>Prueba de protocolo <code>afirma://</code></h1>
+  <h1>Sede sintética <code>afirma://</code> (P10 / T18 parcial)</h1>
   <p>
-    Este portal mínimo comprueba que el SO asocia <code>x-scheme-handler/afirma</code>
-    al cliente empaquetado en F6. No sustituye un trámite real de AAPP.
+    Laboratorio SDD H3: genera un id de transacción, invoca el cliente y registra la
+    <strong>devolución</strong> para validación. No sustituye un trámite real de AAPP
+    ni acredita aceptación por una sede.
   </p>
-  <p>
-    <button type="button" id="launch">Abrir Autofirma (afirma://)</button>
+
+  <label for="txid">Id de transacción</label>
+  <input id="txid" type="text" readonly />
+
+  <label for="docname">Documento lógico</label>
+  <input id="docname" type="text" value="documento-sintetico-p10.pdf" />
+
+  <p style="margin-top:1.25rem">
+    <button type="button" id="launch">1 · Invocar cliente (afirma://)</button>
+    <button type="button" id="simulateReturn">2 · Registrar devolución sintética</button>
+    <button type="button" id="validateBtn">3 · Validar registro</button>
   </p>
+
+  <h2>Registro de devolución</h2>
+  <pre id="ledger" role="status">[]</pre>
   <p id="status" role="status"></p>
-  <script>
-    // Invocación mínima: abre el cliente. Un trámite real usa autoscript.js 1.9.
-    document.getElementById('launch').onclick = function () {
-      var url = 'afirma://';
-      document.getElementById('status').textContent = 'Invocando ' + url + ' …';
-      window.location.href = url;
-    };
-  </script>
+
   <hr />
-  <h2>Firma por CLI (Firefox / Chromium sin handler)</h2>
+  <h2>Validación offline (mismo host)</h2>
+  <pre>make interop-selftest
+# o, con firma PAdES generada en lab:
+# bash scripts/interop/dss-validate.sh ruta/firma.pdf</pre>
+
+  <h2>CLI sin handler (Firefox / Chromium)</h2>
   <pre>autofirma sign -i documento.pdf -o documento-firmado.pdf \
   -store pkcs12:/ruta/cert.p12 -password *** -alias "alias" -format pades</pre>
+
+  <script>
+    (function () {
+      var ledger = [];
+      function uid() {
+        return 'tx-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      }
+      function render() {
+        document.getElementById('ledger').textContent = JSON.stringify(ledger, null, 2);
+      }
+      function setStatus(msg, ok) {
+        var el = document.getElementById('status');
+        el.textContent = msg;
+        el.className = ok ? 'ok' : 'err';
+      }
+      document.getElementById('txid').value = uid();
+      document.getElementById('launch').onclick = function () {
+        var id = document.getElementById('txid').value || uid();
+        document.getElementById('txid').value = id;
+        var doc = document.getElementById('docname').value || 'documento.pdf';
+        // Invocación mínima con id en query (cliente puede ignorar params extra).
+        var url = 'afirma://sign?id=' + encodeURIComponent(id) + '&dat=' + encodeURIComponent(doc);
+        setStatus('Invocando ' + url + ' …', true);
+        ledger.push({ event: 'invoke', id: id, document: doc, at: new Date().toISOString() });
+        render();
+        window.location.href = url;
+      };
+      document.getElementById('simulateReturn').onclick = function () {
+        var id = document.getElementById('txid').value;
+        var doc = document.getElementById('docname').value;
+        var entry = {
+          event: 'return',
+          id: id,
+          document: doc,
+          signatureRef: 'synthetic-pades-' + id + '.pdf',
+          status: 'RETURNED',
+          at: new Date().toISOString()
+        };
+        ledger.push(entry);
+        try {
+          localStorage.setItem('autofirma-h3-sede-' + id, JSON.stringify(entry));
+        } catch (e) { /* ignore */ }
+        render();
+        setStatus('Devolución registrada para ' + id, true);
+      };
+      document.getElementById('validateBtn').onclick = function () {
+        var id = document.getElementById('txid').value;
+        var returned = ledger.filter(function (e) { return e.event === 'return' && e.id === id; });
+        var invoked = ledger.filter(function (e) { return e.event === 'invoke' && e.id === id; });
+        if (invoked.length === 0) {
+          setStatus('FALLA: no hay invocación para ' + id, false);
+          return;
+        }
+        if (returned.length === 0) {
+          setStatus('FALLA: no hay devolución para ' + id, false);
+          return;
+        }
+        setStatus('PASA (sede sintética): invocación + devolución para ' + id + ' (validación cripto aparte vía interop/DSS)', true);
+      };
+      render();
+    })();
+  </script>
 </body>
 </html>

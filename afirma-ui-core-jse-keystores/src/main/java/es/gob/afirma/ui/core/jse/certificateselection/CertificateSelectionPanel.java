@@ -45,11 +45,14 @@ import javax.swing.JPopupMenu;
 import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
+import javax.swing.JTextField;
 import javax.swing.JTextPane;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.UIManager;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -94,6 +97,11 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 	private final String dialogSubHeadline;
 
 	private CertificateLineView certLineView;
+
+	/** Campo de búsqueda local (P07 / CTT #566). */
+	private JTextField searchField;
+
+	private String searchQuery = ""; //$NON-NLS-1$
 
     private static boolean highContrast;
 
@@ -479,6 +487,36 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 		this.textMessagePanel.setBorder(null);
 		this.add(this.textMessagePanel, c);
 
+		c.insets = new Insets(4, 15, 4, 15);
+		c.gridy++;
+
+		this.searchField = new JTextField();
+		this.searchField.setFont(TEXT_FONT);
+		this.searchField.getAccessibleContext().setAccessibleName(
+			CertificateSelectionDialogMessages.getString("CertificateSelectionPanel.40") //$NON-NLS-1$
+		);
+		this.searchField.getAccessibleContext().setAccessibleDescription(
+			CertificateSelectionDialogMessages.getString("CertificateSelectionPanel.41") //$NON-NLS-1$
+		);
+		this.searchField.setToolTipText(
+			CertificateSelectionDialogMessages.getString("CertificateSelectionPanel.41") //$NON-NLS-1$
+		);
+		this.searchField.getDocument().addDocumentListener(new DocumentListener() {
+			@Override
+			public void insertUpdate(final DocumentEvent e) {
+				applySearchFilter();
+			}
+			@Override
+			public void removeUpdate(final DocumentEvent e) {
+				applySearchFilter();
+			}
+			@Override
+			public void changedUpdate(final DocumentEvent e) {
+				applySearchFilter();
+			}
+		});
+		this.add(this.searchField, c);
+
 		c.insets = new Insets(4, 15, 8, 15);
 		c.gridy++;
 
@@ -602,9 +640,15 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 	 * Actualiza la dimensi&oacute;n del di&aacute;logo, su texto y el listado de certificados.
 	 * @param certs Certificados que se deben mostrar.
 	 */
+	void applySearchFilter() {
+		this.searchQuery = this.searchField == null ? "" : this.searchField.getText(); //$NON-NLS-1$
+		updateCertListInfo(this.certificateBeans);
+	}
+
 	void updateCertListInfo(final NameCertificateBean[] certs) {
 
-		final List<CertificateLine> certLines = createCertLines(certs, this.certLineView);
+		List<CertificateLine> certLines = createCertLines(certs, this.certLineView);
+		certLines = CertificateSearchFilter.filterLines(certLines, this.searchQuery);
 
 		// Actualizamos el mensaje del dialogo en base al numero de certificados
 		// Mostramos un texto de cabecera si corresponde
