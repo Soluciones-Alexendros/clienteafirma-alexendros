@@ -16,9 +16,9 @@
 
 | ID | Tarea | Criterio | Evidencia |
 |----|-------|----------|-----------|
-| T-SDD-H4-DRAFT | Draft remoto `v1.9.2-sdd-h4` | Tras **sí** operador; `isDraft=true` | [corte/H4-CANDIDATE.md](corte/H4-CANDIDATE.md) |
+| T-SDD-H4-DRAFT | Draft remoto `v1.9.2-sdd-h4` | Tag empujado; confirmar `isDraft=true` al verde Release | [run 47969647910](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47969647910) |
 
-H4 local cerrado (§5d): **retener, no promover**. D7 FALLA; D1/D8/D10 OMITIDO hasta tag/draft.
+H4: **retener, no promover**. D7 FALLA; D8/D10 OMITIDO.
 
 ---
 

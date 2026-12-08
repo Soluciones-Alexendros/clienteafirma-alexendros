@@ -2,9 +2,9 @@
 
 **Fecha:** 2026-12-08  
 **Host:** Omarchy / x86_64  
-**Candidata ID:** `1.9.2-sdd-h4-local`  
-**Tag previsto:** `v1.9.2-sdd-h4`  
-**Draft remoto:** **pendiente de sí** del operador (norma AGENTS: no tag/push/release sin confirmación)
+**Candidata ID:** `1.9.2-sdd-h4`  
+**Tag:** `v1.9.2-sdd-h4` → `9a70143d95544fc251094c846562a87b23abfd0a` (firmado SSH)  
+**Draft remoto:** tag empujado 2026-12-08 tras sí del operador; workflow [Release run 47969647910](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47969647910) en curso → verificar `isDraft=true` al completar. **Sin promote.**
 
 ## Identidades
 
@@ -13,8 +13,8 @@
 | Baseline / producto | `1.9.1` |
 | Maven monorepo | `1.9.2` |
 | Legible histórico | `1_9_1` (no renombrado) |
-| Base git (commit) | `59e52bdc1ba3af92d9decd3febc36b67bbdde263` |
-| Working tree | sucio (~37 rutas H2/H3/H4); digests de artefactos = fuente de verdad del candidato local |
+| Base git (commit / tag) | `9a70143d95544fc251094c846562a87b23abfd0a` (`v1.9.2-sdd-h4`) |
+| Digests locales previos | `dist/h4-candidate/` (pueden diferir del JAR del workflow CI) |
 
 ## Digests (SHA-256)
 
@@ -50,16 +50,18 @@ Comando: `bash scripts/h4-freeze-and-pregates.sh` → código 0.
 | D8 suite a11y | **OMITIDO** | pytest/tools |
 | D8 Orca humano | **OMITIDO** | sin operador |
 
-## Draft remoto (bloqueado hasta sí)
+## Draft remoto (autorizado)
 
-Tras confirmación explícita del operador:
+```text
+tag v1.9.2-sdd-h4 @ 9a70143d95544fc251094c846562a87b23abfd0a
+push origin v1.9.2-sdd-h4 → Release workflow 47969647910
+```
+
+Verificación pendiente al verde del workflow:
 
 ```bash
-# Solo tras «sí» en el chat:
-git tag -s v1.9.2-sdd-h4 <freeze-commit>
-git push origin v1.9.2-sdd-h4
-# release.yml crea draft; verificar:
-gh release view v1.9.2-sdd-h4 --json isDraft,tagName,assets
+gh release view v1.9.2-sdd-h4 --json isDraft,tagName,url
+# Esperado: isDraft=true
 ```
 
 **Prohibido en H4:** `isDraft=false` / promote.

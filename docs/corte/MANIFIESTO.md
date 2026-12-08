@@ -2,7 +2,7 @@
 
 **Fecha de cálculo:** 2026-12-08  
 **Contrato:** [docs/SDD.md](../SDD.md)  
-**Candidato:** `1.9.2-sdd-h4-local` (dossier [H4-CANDIDATE.md](H4-CANDIDATE.md); tag remoto `v1.9.2-sdd-h4` pendiente de sí)
+**Candidato:** `1.9.2-sdd-h4` (tag `v1.9.2-sdd-h4` @ `9a70143d9`; dossier [H4-CANDIDATE.md](H4-CANDIDATE.md); draft en curso, sin promote)
 
 Ninguna puerta D1–D10 obtiene PASA por este manifiesto. Los estados «Hecho» de F0–F10 son históricos y no sustituyen evidencia de candidata.
 
@@ -204,20 +204,19 @@ Fecha: 2026-12-08. Dossier: [H4-CANDIDATE.md](H4-CANDIDATE.md). Artefactos local
 
 | Campo | Valor |
 |-------|-------|
-| Candidata | `1.9.2-sdd-h4-local` |
-| Tag previsto | `v1.9.2-sdd-h4` |
-| Base commit | `59e52bdc1ba3af92d9decd3febc36b67bbdde263` |
-| JAR SHA-256 | `70d523ec6ff38571150ea905a4be05b333d563a953a794339f08159fa6e068e3` |
-| DEB SHA-256 | `d26c212c1091be6535cf2c68a38e72d858c940ff92c5454bad1f2a00fb600697` |
-| PKG SHA-256 | `cea70727123ea7c1fecbbb191f65d942cb182aefb0abb87321a6832eb8c298b9` |
-| SBOM SHA-256 | `516ab35189d1b1a343f21bf8c10ec0bd7a9bb7e1ac544bf901b3322ae63aa75f` |
-| Draft remoto | **pendiente de sí** (sin tag/push en esta oleada) |
+| Candidata | `1.9.2-sdd-h4` |
+| Tag | `v1.9.2-sdd-h4` @ `9a70143d95544fc251094c846562a87b23abfd0a` |
+| JAR SHA-256 (lab local) | `70d523ec6ff38571150ea905a4be05b333d563a953a794339f08159fa6e068e3` |
+| DEB SHA-256 (lab local) | `d26c212c1091be6535cf2c68a38e72d858c940ff92c5454bad1f2a00fb600697` |
+| PKG SHA-256 (lab local) | `cea70727123ea7c1fecbbb191f65d942cb182aefb0abb87321a6832eb8c298b9` |
+| SBOM SHA-256 (lab local) | `516ab35189d1b1a343f21bf8c10ec0bd7a9bb7e1ac544bf901b3322ae63aa75f` |
+| Draft remoto | tag empujado; Release [47969647910](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47969647910) — verificar `isDraft=true` al terminar |
 
 ### Matriz D1–D10 (ligada a digests locales)
 
 | Puerta | Estado | Evidencia / motivo |
 |--------|--------|---------------------|
-| D1 Identidad | **OMITIDO** | Tag firmado `v1.9.2-sdd-h4` no creado (espera sí); candidata local documentada |
+| D1 Identidad | **PASA** (parcial) | Tag firmado `v1.9.2-sdd-h4` @ `9a70143d9`; coherencia Maven `1.9.2` / legible `1_9_1`; draft CI pendiente |
 | D2 Construcción | **PASA** (parcial lab) | T22 dual JAR idéntico; SBOM `bom.json`; SUMS; draft GitHub aún no |
 | D3 Firma válida | **PASA** (lab previo) | H2 `PdfMultiSignerRevisionTest` + corpus F2 histórico; no re-ejecución completa H4 |
 | D4 Identidad/consentimiento | **PASA** (lab) | H2 `SelectedCertificateIdentityTest` + H3 cancelación/`DocumentSignOutcomeTest` |
@@ -230,10 +229,10 @@ Fecha: 2026-12-08. Dossier: [H4-CANDIDATE.md](H4-CANDIDATE.md). Artefactos local
 
 ### Draft remoto
 
-No ejecutado. Requiere sí explícito del operador. Tras sí: tag `v1.9.2-sdd-h4` + `release.yml` draft + verificar `isDraft=true`.
+Ejecutado tras sí del operador: `git push origin v1.9.2-sdd-h4`. Workflow Release en curso. Al completar: `gh release view v1.9.2-sdd-h4 --json isDraft` debe ser `true`.
 
 ### Decisión H4
 
-**Retener / no promover.** Referencias: este §5d + [H4-CANDIDATE.md](H4-CANDIDATE.md). Cero promote (`T-REL-192-PUB` sigue pendiente). Reabrir D1/D7/D8/D10 antes de cualquier candidata publicable.
+**Retener / no promover.** Referencias: este §5d + [H4-CANDIDATE.md](H4-CANDIDATE.md). Cero promote (`T-REL-192-PUB` sigue pendiente). Cerrar D7/D8/D10 antes de candidata publicable.
 
-Constancia: mantenedor Alexendros · 2026-12-08 · sin firma criptográfica de publicación (decisión documental de retener).
+Constancia: mantenedor Alexendros · 2026-12-08 · tag firmado; decisión documental de retener borrador.

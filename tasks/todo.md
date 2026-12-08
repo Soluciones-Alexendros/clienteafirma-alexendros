@@ -11,7 +11,7 @@ Contrato: [docs/SDD.md](../docs/SDD.md) · Manifiesto: [docs/corte/MANIFIESTO.md
 - [x] Open H4 board in TASKS + todo
 - [x] Pre-gates: T18 installed client, D7 DSS/Trivy+SC, D8 a11y/Orca
 - [x] Freeze SHA, dual build, DEB+PKGBUILD, SBOM, SHA256SUMS, H4-CANDIDATE.md
-- [x] Draft remote v1.9.2-sdd-h4 — **pendiente de sí** (documentado; no tag/push)
+- [x] Draft remote v1.9.2-sdd-h4 — tag pushed; await Release `isDraft=true` (run 47969647910)
 - [x] D1–D10 matrix bound to candidate digests (§5d)
 - [x] H4 decision: **retener / no promote**
 
