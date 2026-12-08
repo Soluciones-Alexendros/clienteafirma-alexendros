@@ -12,17 +12,9 @@
 
 ---
 
-## En curso (SDD · H5)
+## En curso
 
-| ID | Tarea | Criterio | Evidencia |
-|----|-------|----------|-----------|
-| T-SDD-H5-H41 | Draft `v1.9.2-sdd-h4.1` | Tag @ `44cb728c3`; `isDraft=true` | Release [47973365054](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973365054) |
-| T-SDD-H5-D7 | Trivy DSS busybox | CVE-2026-140044 ≥ `1.37.0-r32` | tag `dss-image-v1.9.2-h5-busybox` · [47973488717](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973488717) |
-| T-SDD-H5-D8 | Suite a11y | `make test-accessibility` PASA; Orca OMITIDO | [F7-ACCESIBILIDAD.md](F7-ACCESIBILIDAD.md) |
-| T-SDD-H5-D10 | Digests draft | SHA-256 assets draft vs SUMS | tras Release verde |
-| T-SDD-H5-DOC | Manifiesto §5f | D7/D8/D10; **retener** | MANIFIESTO + H4-CANDIDATE |
-
-Sin `isDraft=false` / promote.
+_(vacío tras H5.2 — retener; sin promote)_
 
 ---
 
@@ -30,9 +22,13 @@ Sin `isDraft=false` / promote.
 
 | ID | Tarea | Criterio | Evidencia |
 |----|-------|----------|-----------|
+| T-SDD-H5.2 | Cierre H5 | Release cancelado documentado; §5f; retener | [MANIFIESTO.md](corte/MANIFIESTO.md) §5f |
+| T-SDD-H5-D7 | Trivy DSS busybox | CVE-2026-140044 ≥ `1.37.0-r32` | [47973488717](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973488717) **success** |
+| T-SDD-H5-D8 | Suite a11y | `make test-accessibility` PASA; Orca OMITIDO | [F7-ACCESIBILIDAD.md](F7-ACCESIBILIDAD.md) |
+| T-SDD-H5-D10 | Digests draft | OMITIDO sin draft | Release [47973365054](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973365054) cancelled |
 | T-SDD-H4.1-FIX | StrictSslChecks / validate | `StrictSslChecksTest` + `make validate` verdes | afirma-core SSL · `d32836eb2` |
-| T-SDD-H4.1-TAG | Tag `v1.9.2-sdd-h4.1` | Firmado @ `44cb728c3` | tag empujado; Release en curso |
-| T-SDD-H4.1-DOC | Dossier §5e | D1/D2; retener | H4-CANDIDATE + manifiesto |
+| T-SDD-H4.1-TAG | Tag `v1.9.2-sdd-h4.1` | Firmado @ `44cb728c3` | tag empujado; Release timeout |
+| T-SDD-H4.1-DOC | Dossier §5e/§5f | D1/D2/D7/D8/D10; retener | H4-CANDIDATE + manifiesto |
 | T-SDD-H4-PRE | Pre-gates T18/D7/D8 | Prefix install; DSS/SC; a11y | [corte/H4-CANDIDATE.md](corte/H4-CANDIDATE.md) |
 | T-SDD-H4-P11 | Freeze + artefactos | Dual build, DEB+PKGBUILD, SBOM, SUMS | `scripts/h4-freeze-and-pregates.sh` |
 | T-SDD-H4-DOORS | Matriz D1–D10 | Ligada a digests locales | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5d |

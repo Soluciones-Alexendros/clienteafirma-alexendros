@@ -2,7 +2,7 @@
 
 **Fecha de cálculo:** 2026-12-08  
 **Contrato:** [docs/SDD.md](../SDD.md)  
-**Candidato:** `1.9.2-sdd-h4` (tag `v1.9.2-sdd-h4` @ `9a70143d9`; dossier [H4-CANDIDATE.md](H4-CANDIDATE.md); draft en curso, sin promote)
+**Candidato:** `1.9.2-sdd-h4.1` (tag `v1.9.2-sdd-h4.1` @ `44cb728c3`; dossier [H4-CANDIDATE.md](H4-CANDIDATE.md); Release cancelado por timeout; **retener**, sin promote)
 
 Ninguna puerta D1–D10 obtiene PASA por este manifiesto. Los estados «Hecho» de F0–F10 son históricos y no sustituyen evidencia de candidata.
 
@@ -243,10 +243,43 @@ Constancia: mantenedor Alexendros · 2026-12-08 · tag firmado; decisión docume
 |-------|-------|
 | Run fallido | [47969647910](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47969647910) · `StrictSslChecksTest.permissiveAppliesOnlyToThatRequestAndWarns` |
 | Fix lab | JDK 8 · `StrictSslChecksTest` PASA · `make validate` PASA |
-| Tag h4.1 | **pendiente de sí** (`v1.9.2-sdd-h4.1`) |
-| D1 | parcial (tag h4 fallido; h4.1 pendiente) |
-| D2 | **PASA** lab (`make validate`); draft CI pendiente h4.1 |
-| D7 | **FALLA** (sin cambio) |
-| D8 | **OMITIDO** (sin cambio) |
-| D10 | **OMITIDO** hasta draft h4.1 |
+| Tag h4.1 | `v1.9.2-sdd-h4.1` @ `44cb728c330821f4713439449c9476d55596de2e` (firmado SSH) |
+| D1 | parcial (tag h4.1 existe; draft CI no) |
+| D2 | **PASA** lab (`make validate` en Release hasta el paso validate) |
+| D7 | ver §5f (imagen DSS) |
+| D8 | ver §5f |
+| D10 | ver §5f |
 | Decisión | **Retener / no promover** |
+
+## 5f. Evidencia oleada H5 / H5.2 · Puertas bloqueantes y cierre
+
+Fecha: 2026-12-08. Host: Omarchy / x86_64. Sin promote.
+
+| Campo | Valor |
+|-------|-------|
+| Tag candidato | `v1.9.2-sdd-h4.1` @ `44cb728c3` |
+| Release h4.1 | [47973365054](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973365054) **cancelled** — timeout 90 min en `Build all release modules with tests` (`mvn clean install`); `make validate` había **PASA**; **sin** GitHub Release / assets |
+| D7 imagen DSS | **PASA** — [47973488717](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973488717) (`dss-image-v1.9.2-h5-busybox`, busybox ≥ `1.37.0-r32`) |
+| D7 SpongyCastle | **CONTENER** — [P06-DEPENDENCY-INVENTORY.md](P06-DEPENDENCY-INVENTORY.md) |
+| D8 suite a11y | **PASA** lab — `make test-accessibility` 3/3 ([F7-ACCESIBILIDAD.md](../F7-ACCESIBILIDAD.md)) |
+| D8 Orca humano | **OMITIDO** |
+| D10 digests draft | **OMITIDO** — no hay draft ni assets remotos de h4.1 |
+| Digests lab | siguen siendo los de `dist/h4-candidate/` (§5d / H4-CANDIDATE); no cotejables con CI |
+| Decisión | **Retener / no promover** |
+
+### Matriz D1–D10 (post H5.2)
+
+| Puerta | Estado | Evidencia / motivo |
+|--------|--------|---------------------|
+| D1 Identidad | **PASA** (parcial) | Tag firmado h4.1; Maven `1.9.2` / legible `1_9_1`; sin draft CI |
+| D2 Construcción | **PASA** (parcial) | validate en Release OK; dual build lab T22; empaquetado CI no completó |
+| D3 Firma válida | **PASA** (lab previo) | H2 PDF multifirma / corpus |
+| D4 Identidad/consentimiento | **PASA** (lab) | H2/H3 identidad + cancelación |
+| D5 Integración | **PASA** (parcial) | Sede sintética + prefix; handler OS OMITIDO |
+| D6 Paquetes | **PASA** (parcial lab) | DEB+PKGBUILD locales; install sistema OMITIDO |
+| D7 Seguridad | **PASA** (imagen) + SC CONTENER | DSS Trivy verde; SC no migrado |
+| D8 Accesibilidad | **PASA** (suite) / Orca OMITIDO | pytest 3/3; sin sesión humana |
+| D9 Operación | **PASA** (parcial) | P14; T20 OMITIDO |
+| D10 Distribución | **OMITIDO** | Release cancelado; sin bytes draft; promote prohibido |
+
+Constancia: H5.2 cierra el tablero de puertas con **retener**. Nuevo candidato Release solo tras sí explícito (p. ej. acotar `mvn clean install` del workflow).
