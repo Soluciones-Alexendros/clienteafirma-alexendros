@@ -7,7 +7,7 @@
 - **Contenido a integrar según contexto:** Actualizar al cerrar PRs o fases. Complementa [ROADMAP](integration/ROADMAP.md) y [ESTADO-FASES](ESTADO-FASES.md).
 
 **Canónico:** [Soluciones-Alexendros/clienteafirma-alexendros](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros).
-**Refresco:** 2026-12-08 · punta `93aa30a` (+ commits posteriores de documentación). Informe: [informe-programa-2026-12-07.md](informe-programa-2026-12-07.md). Lo abierto está en el hito «Programa vivo».
+**Refresco:** 2026-12-08 · punta `0349be7`. Informe: [informe-programa-2026-12-07.md](informe-programa-2026-12-07.md). Lo abierto está en el hito «Programa vivo».
 **Contrato del candidato:** [SDD.md](SDD.md) · corte: [corte/MANIFIESTO.md](corte/MANIFIESTO.md) · checklist: [../tasks/todo.md](../tasks/todo.md).
 
 ---
