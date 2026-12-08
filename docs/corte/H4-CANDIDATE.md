@@ -13,8 +13,8 @@
 | Causa raíz | `make validate` en Release: `StrictSslChecksTest.permissiveAppliesOnlyToThatRequestAndWarns` (WARNING `propiedad disableSslChecks` no capturado; flake por SSL global entre tests) |
 | Fix | Reset SSL en `@Before`/`@After`; constante `DISABLE_SSL_CHECKS_PROPERTY_REASON`; aviso redundante en `UrlHttpManagerImpl` |
 | Lab | `JAVA_HOME=…/java-8-openjdk` · `mvn -pl afirma-core -Dtest=StrictSslChecksTest` PASA · **`make validate` PASA** |
-| Tag previsto | `v1.9.2-sdd-h4.1` (no reescribe `v1.9.2-sdd-h4`) |
-| Draft h4.1 | **pendiente de sí** del operador para tag/push |
+| Tag h4.1 | `v1.9.2-sdd-h4.1` → `44cb728c330821f4713439449c9476d55596de2e` (firmado SSH; no reescribe h4) |
+| Draft h4.1 | Release [47973365054](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973365054) en curso → verificar `isDraft=true` |
 
 ## Identidades
 
@@ -55,9 +55,9 @@ Comando: `bash scripts/h4-freeze-and-pregates.sh` → código 0.
 | T18 prefix install + cotejo JAR | **PASA** (prefijo; no handler OS) | `PREGATES.txt` |
 | T18 sede sintética | **PASA** | `p10-synthetic-sede-selftest` |
 | T18 cliente sistema + GUI | **OMITIDO** | sin install root / sesión GUI |
-| D7 Trivy DSS | **FALLA** externo | run `47823161380`; excepción abierta hasta promote |
+| D7 Trivy DSS | **en curso H5** | pin busybox ≥ `1.37.0-r32` (CVE-2026-140044); run tag [47973488717](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973488717); fallo previo `47823161380` |
 | D7 SpongyCastle | **CONTENER** | [P06-DEPENDENCY-INVENTORY.md](P06-DEPENDENCY-INVENTORY.md) |
-| D8 suite a11y | **OMITIDO** | pytest/tools |
+| D8 suite a11y | **PASA** (lab H5) | `make test-accessibility` 3/3 |
 | D8 Orca humano | **OMITIDO** | sin operador |
 
 ## Draft remoto
@@ -65,10 +65,10 @@ Comando: `bash scripts/h4-freeze-and-pregates.sh` → código 0.
 | Tag | Resultado |
 |-----|-----------|
 | `v1.9.2-sdd-h4` | Release FALLA; sin assets draft |
-| `v1.9.2-sdd-h4.1` | Tras sí: `git tag -s` + push → `release.yml`; verificar `isDraft=true` |
+| `v1.9.2-sdd-h4.1` | Tag empujado; Release [47973365054](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973365054) en curso |
 
 **Prohibido:** `isDraft=false` / promote.
 
 ## Decisión
 
-**Retener / no promover.** D7 Trivy FALLA; D8 OMITIDO; D10 sin draft usable hasta h4.1 verde.
+**Retener / no promover.** H5 cierra puertas bloqueantes; sin promote.

@@ -101,12 +101,22 @@ make test-accessibility
 | `make test-accessibility` | PASA si pytest/suite disponible; si faltan tools → OMITIDO inequívoco |
 | Sesión humana Orca (3 flujos) | **OMITIDO** hasta rellenar la hoja #180 (D8 no PASA solo por H3) |
 
+### Evidencia H5 (suite automatizable · 2026-12-08)
+
+| Campo | Valor |
+|-------|-------|
+| Host | Omarchy / x86_64 |
+| Comando | `make test-accessibility` |
+| Entorno | Python 3.15.2 · pytest 9.2.0 |
+| Resultado | **PASA** (3/3: certificado, PIN, diálogo confirmación) |
+| Orca humano | **OMITIDO** (sin sesión en H5; no acredita D8 completo) |
+
 ### Acta de sesión humana (rellenar)
 
 | Campo | Valor |
 |-------|-------|
-| Fecha | OMITIDO (sin operador en oleada H3) |
+| Fecha | OMITIDO (sin operador en oleada H5) |
 | Quién | — |
 | Plataforma | Omarchy / x86_64 |
 | Flujo local + portal | — |
-| Resultado | OMITIDO — no acredita D8 |
+| Resultado | OMITIDO — no acredita D8 humano |
