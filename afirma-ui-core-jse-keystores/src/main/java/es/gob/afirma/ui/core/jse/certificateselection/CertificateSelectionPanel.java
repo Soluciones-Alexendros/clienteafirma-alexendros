@@ -55,6 +55,7 @@ import javax.swing.event.ListSelectionListener;
 
 import es.gob.afirma.core.AOCancelledOperationException;
 import es.gob.afirma.core.keystores.NameCertificateBean;
+import es.gob.afirma.core.keystores.SelectedCertificateIdentity;
 import es.gob.afirma.core.prefs.KeyStorePreferencesManager;
 
 /** Di&aacute;logo de selecci&oacute;n de certificados con est&eacute;tica Windows 7. */
@@ -548,7 +549,7 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 		}
 	}
 
-	private static List<CertificateLine> createCertLines(
+	static List<CertificateLine> createCertLines(
 			final NameCertificateBean[] certBeans,
 			final CertificateLineView view) {
 
@@ -562,6 +563,19 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 		    catch(final Exception e) {
 		        continue;
 		    }
+			certLine.setNameCertificateBean(nameCert);
+			try {
+				if (nameCert.getCertificate() != null) {
+					certLine.setSelectedIdentity(SelectedCertificateIdentity.from(
+						null,
+						nameCert.getAlias(),
+						nameCert.getCertificate()
+					));
+				}
+			}
+			catch (final Exception ex) {
+				LOGGER.log(Level.FINE, "No se pudo calcular la huella de la fila de certificado", ex); //$NON-NLS-1$
+			}
 			certLine.setPreferredSize(new Dimension(0, CERT_LIST_ELEMENT_HEIGHT));
 			certLines.add(certLine);
 		}
@@ -664,7 +678,25 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 	/** Recupera el alias del certificado seleccionado.
 	 * @return Alias del certificado seleccionado o {@code null} si no se seleccion&oacute; ninguno. */
 	String getSelectedCertificateAlias() {
-		return this.selectedIndex == -1 ? null : this.certificateBeans[this.selectedIndex].getAlias();
+		return aliasOfVisibleSelection(this.certList);
+	}
+
+	/**
+	 * Resuelve el alias a partir de la fila visible seleccionada.
+	 * No usa el &iacute;ndice sobre el array completo de beans: las filas omitidas
+	 * por {@link #createCertLines} desalinear&iacute;an ese &iacute;ndice.
+	 * @param list Lista visible de certificados.
+	 * @return Alias del bean enlazado a la fila o {@code null}.
+	 */
+	static String aliasOfVisibleSelection(final JList<CertificateLine> list) {
+		if (list == null) {
+			return null;
+		}
+		final CertificateLine selected = list.getSelectedValue();
+		if (selected == null || selected.getNameCertificateBean() == null) {
+			return null;
+		}
+		return selected.getNameCertificateBean().getAlias();
 	}
 
 	/**
