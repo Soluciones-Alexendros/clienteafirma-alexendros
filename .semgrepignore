@@ -24,8 +24,11 @@ afirma-simple-installer/
 **/doc-files/
 
 # Harnesses de canal local: sockets plaintext deliberados en loopback 127.0.0.1
-# (pruebas de rechazo Origin/idSession). El producto usa SSLServerSocket.
-# Motivo y nosemgrep en linea; exclusion para que Semgrep OSS no reabra alertas.
+# (pruebas de rechazo Origin/idSession / retención de ProtocolVersion).
+# El producto usa SSLServerSocket. Motivo y nosemgrep en línea; exclusión para
+# que Semgrep OSS no reabra alertas ni hilos que bloqueen merge
+# (ruleset master: required_review_thread_resolution).
 afirma-simple/src/test/java/es/gob/afirma/standalone/protocol/HttpChannelIntegrationTest.java
 afirma-simple/src/test/java/es/gob/afirma/standalone/protocol/LocalChannelTestSupport.java
+afirma-simple/src/test/java/es/gob/afirma/standalone/protocol/ProtocolVersionRetentionTest.java
 tests/local-channel-repro/
