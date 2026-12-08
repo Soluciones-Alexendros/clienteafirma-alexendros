@@ -14,7 +14,7 @@ Semgrep que admita las versiones corregidas:
 
 - `semgrep` `1.188.0` (última estable en PyPI y GitHub, 2026-12-02) exige
   exactamente `mcp==1.29.0`; la corrección es `1.30.0`.
-- Todas las versiones de `semgrep` publicadas hasta `1.188.0` exigen
+- Todas las versiones 1.x de `semgrep` publicadas hasta `1.188.0` exigen
   `wcmatch~=8.3` (resuelto a `8.5.2`); la corrección es `11.2`.
 - La excepción de `opentelemetry-api` queda **cerrada**: con Semgrep `1.188.0`
   el lock resuelve `opentelemetry-api==1.45.3` (≥ `1.45.2`).
