@@ -70,10 +70,6 @@ class CommandProcessorThread extends Thread {
 	private static final String SAVE = "afirma://save?"; //$NON-NLS-1$
 	private static final String SAVE2 = "afirma://save/?"; //$NON-NLS-1$
 
-	private final static List<String> request = new ArrayList<>();
-	private final static List<String> toSend = new ArrayList<>();
-	private static int parts = 0;
-
 	private final Socket localSocket;
 
 	private final Timer timer;
@@ -81,6 +77,9 @@ class CommandProcessorThread extends Thread {
 	private final String idSession;
 
 	private final ProtocolVersion protocolVersion;
+
+	/** B&uacute;feres de fragmentos de esta sesi&oacute;n de canal. */
+	private final ChannelFragmentBuffers.SessionBuffers buffers;
 
 	/** Registro de sesiones del canal local; aplica caducidad y uso unico. */
 	private final WebSocketSessionValidator sessionValidator;
@@ -106,7 +105,31 @@ class CommandProcessorThread extends Thread {
 		this.timer = timer;
 		this.idSession = idSession;
 		this.protocolVersion = protocolVersion;
+		this.buffers = ChannelFragmentBuffers.forSession(idSession);
 		this.sessionValidator = sessionValidator != null ? sessionValidator : LocalChannelSessions.validator();
+	}
+
+	/**
+	 * Versi&oacute;n de protocolo con la que se construy&oacute; este hilo.
+	 * Debe conservarse hasta el despacho y los reintentos (P03/T06).
+	 * @return Versi&oacute;n negociada de esta conexi&oacute;n.
+	 */
+	ProtocolVersion getProtocolVersion() {
+		return this.protocolVersion;
+	}
+
+	/**
+	 * Copia defensiva de los fragmentos de petici&oacute;n de una sesi&oacute;n.
+	 * @param idSession Identificador de sesi&oacute;n.
+	 * @return Fragmentos acumulados para esa sesi&oacute;n.
+	 */
+	static List<String> snapshotRequestFragments(final String idSession) {
+		return ChannelFragmentBuffers.forSession(idSession).snapshotRequest();
+	}
+
+	/** Vac&iacute;a el registro de b&uacute;feres de fragmentos (pruebas). */
+	static void clearRequestFragmentsForTest() {
+		ChannelFragmentBuffers.clearAllForTest();
 	}
 
 	@Override
@@ -328,7 +351,7 @@ class CommandProcessorThread extends Thread {
 		this.timer.stop();
 		// solo reseteamos las variables de control si la peticion es echo=- en caso de que sea un echo= simplemente respondemos
 		if (cmd.contains(RESET)){
-			reset();
+			this.buffers.reset();
 		}
 
 		LOGGER.info("Comando URI recibido por HTTP: " + ECHO); //$NON-NLS-1$
@@ -347,9 +370,9 @@ class CommandProcessorThread extends Thread {
 		// en caso de que sea la primera vez que lo ejecutamos, realizamos la operacion.
 		// si la respuesta no llega al JS y vuelve a realizar la misma peticion, ya tenemos
 		// formada la respuesta y solo hay que devolver el numero de peticiones.
-		if (toSend.isEmpty()) {
+		if (this.buffers.toSend.isEmpty()) {
 			final StringBuilder totalhttpRequest = new StringBuilder();
-			for (final String object: request){
+			for (final String object: this.buffers.request){
 				totalhttpRequest.append(object);
 			}
 
@@ -381,7 +404,7 @@ class CommandProcessorThread extends Thread {
 		// si no es una operacion save y nos vuelven a pedir una parte.
 		if (!isSave){
 		    sendData(
-	    		createHttpResponse(true, Integer.toString(parts)), socket, "Se mandaran " + parts + " partes"  //$NON-NLS-1$//$NON-NLS-2$
+	    		createHttpResponse(true, Integer.toString(this.buffers.parts)), socket, "Se mandaran " + this.buffers.parts + " partes"  //$NON-NLS-1$//$NON-NLS-2$
     		);
 		}
 	}
@@ -411,12 +434,12 @@ class CommandProcessorThread extends Thread {
 				}
 			}
 			else {
-				if (toSend.isEmpty()){
+				if (this.buffers.toSend.isEmpty()){
 					// Usamos la url que acabamos de recibir sin fragmentar
 					final String operationResult = ProtocolInvocationLauncher.launch(cmdUri.toString(), this.protocolVersion, true);
 					calculateNumberPartsResponse(operationResult);
 				}
-				sendData(createHttpResponse(true, Integer.toString(parts)), socket, "Se mandaran " + parts + " partes"); //$NON-NLS-1$ //$NON-NLS-2$
+				sendData(createHttpResponse(true, Integer.toString(this.buffers.parts)), socket, "Se mandaran " + this.buffers.parts + " partes"); //$NON-NLS-1$ //$NON-NLS-2$
 			}
 		}
 		else {
@@ -440,13 +463,13 @@ class CommandProcessorThread extends Thread {
 		final int partTotal = Integer.parseInt(petition [2]);
 		final String save = new String (Base64.decode(petition[3].trim(), true));
 
-		if (request.size() == part ){
+		if (this.buffers.request.size() == part ){
 			LOGGER.info("sustituimos la parte " + part); //$NON-NLS-1$
-			request.set(part-1, save);
+			this.buffers.request.set(part-1, save);
 		}
 		else {
 			LOGGER.info("insertamos la parte " + part); //$NON-NLS-1$
-			request.add(part-1, save);
+			this.buffers.request.add(part-1, save);
 		}
 		if (part == partTotal){
 			sendData(createHttpResponse(true, OK), socket, "Mandada la ultima parte " + part +"de " + partTotal); //$NON-NLS-1$ //$NON-NLS-2$
@@ -473,33 +496,24 @@ class CommandProcessorThread extends Thread {
 				"Se ha solicitado enviar un fragmento invalido: " + part + "de " + partTotal //$NON-NLS-1$ //$NON-NLS-2$
 			);
 		}
-		sendData(createHttpResponse(true, toSend.get(part-1)), socket, "Mandada la parte " + part + " de " + partTotal); //$NON-NLS-1$ //$NON-NLS-2$
+		sendData(createHttpResponse(true, this.buffers.toSend.get(part-1)), socket, "Mandada la parte " + part + " de " + partTotal); //$NON-NLS-1$ //$NON-NLS-2$
 	}
 
 
 	/** Calcula en cuantas partes hay que realizar el env&iacute;o de la operaci&oacute;n y divide la respuesta en dichas partes.
 	 * @param operationResult La operaci&oacute;n resultante que hay que dividir. */
-	private static void calculateNumberPartsResponse(final String operationResult) {
+	private void calculateNumberPartsResponse(final String operationResult) {
 
-		parts = (int) Math.ceil(operationResult.length() / (double) RESPONSE_MAX_SIZE);
-		LOGGER.info("Se mandaran " + parts + "partes");  //$NON-NLS-1$//$NON-NLS-2$
+		this.buffers.parts = (int) Math.ceil(operationResult.length() / (double) RESPONSE_MAX_SIZE);
+		LOGGER.info("Se mandaran " + this.buffers.parts + "partes");  //$NON-NLS-1$//$NON-NLS-2$
 		LOGGER.info("tam total=" + operationResult.length()); //$NON-NLS-1$
 		// si recibimos la misma peticion otra vez ya tenemos los datos preparados, solo devolvemos las peticiones
 		int offset;
-		for (int i = 0; i < parts; i++){
+		for (int i = 0; i < this.buffers.parts; i++){
 			offset = RESPONSE_MAX_SIZE * i;
-			toSend.add(operationResult.substring(offset, Math.min(offset + RESPONSE_MAX_SIZE, operationResult.length())));
-			LOGGER.info("Tamano de la parte " + (i+1) + " =" + toSend.get(i).length()); //$NON-NLS-1$ //$NON-NLS-2$
+			this.buffers.toSend.add(operationResult.substring(offset, Math.min(offset + RESPONSE_MAX_SIZE, operationResult.length())));
+			LOGGER.info("Tamano de la parte " + (i+1) + " =" + this.buffers.toSend.get(i).length()); //$NON-NLS-1$ //$NON-NLS-2$
 		}
-	}
-
-
-	/** Reinicia las variables de control si se realiza una nueva llamada y hay que descartar
-	 * todas las las operaciones pendientes. */
-	private static void reset(){
-		request.clear();
-		toSend.clear();
-		parts = 0;
 	}
 
 
