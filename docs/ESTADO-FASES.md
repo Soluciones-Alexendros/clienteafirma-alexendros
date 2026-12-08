@@ -1,7 +1,8 @@
 # Autofirma comunitaria — estado de fases
 
 **Canónico:** [Soluciones-Alexendros/clienteafirma-alexendros](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros). El traslado desde `Alexendros/clienteafirma` ya está hecho.  
-**Punta de `master`:** `93aa30a` (2026-12-03) · **Refresco:** 2026-12-07  
+**Punta de `master`:** `93aa30a` (2026-12-03) · **Refresco:** 2026-12-08  
+**SDD (candidato comunitario):** [SDD.md](SDD.md) · manifiesto de corte: [corte/MANIFIESTO.md](corte/MANIFIESTO.md) · primer lote: [../tasks/todo.md](../tasks/todo.md)  
 **Informe del programa:** [informe-programa-2026-12-07.md](informe-programa-2026-12-07.md)  
 **MVP operativo:** [docs/MVP.md](MVP.md) — `bash scripts/mvp.sh`  
 **Tareas vivas:** [TASKS.md](TASKS.md) · **Hoja de ruta:** [integration/ROADMAP.md](integration/ROADMAP.md) · **Comparativa CTT:** [COMPARATIVA-FORK-CTT.md](COMPARATIVA-FORK-CTT.md)  

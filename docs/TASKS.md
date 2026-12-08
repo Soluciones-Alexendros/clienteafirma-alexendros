@@ -7,7 +7,18 @@
 - **Contenido a integrar según contexto:** Actualizar al cerrar PRs o fases. Complementa [ROADMAP](integration/ROADMAP.md) y [ESTADO-FASES](ESTADO-FASES.md).
 
 **Canónico:** [Soluciones-Alexendros/clienteafirma-alexendros](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros).
-**Refresco:** 2026-12-07 · punta `93aa30a`. Informe: [informe-programa-2026-12-07.md](informe-programa-2026-12-07.md). Lo abierto está en el hito «Programa vivo».
+**Refresco:** 2026-12-08 · punta `93aa30a` (+ commits posteriores de documentación). Informe: [informe-programa-2026-12-07.md](informe-programa-2026-12-07.md). Lo abierto está en el hito «Programa vivo».
+**Contrato del candidato:** [SDD.md](SDD.md) · corte: [corte/MANIFIESTO.md](corte/MANIFIESTO.md) · checklist: [../tasks/todo.md](../tasks/todo.md).
+
+---
+
+## En curso (SDD)
+
+| ID | Tarea | Criterio | Evidencia |
+|----|-------|----------|-----------|
+| — | Siguiente oleada (P07–P11 fuera de H2) | Ver SDD §6+ | — |
+
+Hito H2 cerrado en manifiesto §5b. D1–D10 siguen abiertas.
 
 ---
 
@@ -15,6 +26,19 @@
 
 | ID | Tarea | Criterio | Evidencia |
 |----|-------|----------|-----------|
+| T-SDD-H2-P03a | Fragmentos por sesión | Dos sesiones no mezclan `request`/`toSend` | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5b · `FragmentIsolationTest` |
+| T-SDD-H2-P03b | WebSocket v3 con versión negociada | Manager propaga `ProtocolVersion` | §5b · `ProtocolVersionRetentionTest` |
+| T-SDD-H2-P03c | Versión sin estático global | `ThreadLocal` en despacho/`finally` | §5b |
+| T-SDD-H2-P02 | Identidad hasta autorización | Huella+almacén; T03 contexto/PIN | §5b · `SelectedCertificateIdentityTest` |
+| T-SDD-H2-P04 | Fixtures NSS / perfiles | Descubridor nativo-Snap-XDG | §5b · `FirefoxProfilePathDiscoveryTest` |
+| T-SDD-H2-P05 | PDF multifirma real | 2–3 firmantes sintéticos; revisión máxima | §5b · `PdfMultiSignerRevisionTest` |
+| T-SDD-H2-P06 | Inventario dependencias | SpongyCastle documentado; `make security-material` | [corte/P06-DEPENDENCY-INVENTORY.md](corte/P06-DEPENDENCY-INVENTORY.md) |
+| T-SDD-H2 | Hito H2 (tres invariantes) | Identidad, sesiones, PDF revisión máxima | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5b |
+| T-SDD-P01 | Manifiesto de corte y tres identidades de versión | SHA, Maven `1.9.2`, legible `1_9_1`, baseline `1.9.1` | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §1–3 |
+| T-SDD-P02 | Homónimos + fila omitida en el selector | Alias/huella de la fila visible | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5 |
+| T-SDD-P03 | Caracterizar v3 y aislamiento de fragmentos | Socket conserva versión; mezcla documentada | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §4–5 |
+| T-SDD-P05 | PDF campos permutados (helper) | Revisión firmada máxima | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5 |
+| T-SDD-P06 | Detector PEM benigno/positivo | `make security-material` | [corte/MANIFIESTO.md](corte/MANIFIESTO.md) §5 |
 | T-P0 | Alineación de contrato de repositorio | README/SECURITY/CI P0 | PR [#1](https://github.com/Alexendros/clienteafirma/pull/1) |
 | T-P1-DOCS | Informes P1 (BC, tests, TLS, roadmap) | Docs bajo `docs/integration/` | PR [#2](https://github.com/Alexendros/clienteafirma/pull/2) |
 | T-BC | SpongyCastle → BouncyCastle 1.78.1 + harness | Build + F2 verdes en monorepo | PR [#3](https://github.com/Alexendros/clienteafirma/pull/3) |

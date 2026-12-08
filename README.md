@@ -31,11 +31,11 @@ Este repositorio es un **fork comunitario**: mismo producto usable, más capas d
 
 ## Fork comunitario vs Autofirma oficial
 
-Los números de esta tabla salen del POM de este árbol (`pom.xml`, versión `1.9.1`) y de la comprobación de empaquetado de esta rama. La tabla ampliada está en [docs/COMPARATIVA-FORK-CTT.md](docs/COMPARATIVA-FORK-CTT.md).
+Los números de esta tabla salen del POM de este árbol y de la comprobación de empaquetado de esta rama. Hay tres identidades distintas: baseline CTT `1.9.1` ([docs/BASELINE.txt](docs/BASELINE.txt)), versión Maven `1.9.2` (`pom.xml` / `clienteafirma.version`) y nombre legible histórico `1_9_1` (`afirma.legible.version`). El contrato del candidato está en [docs/SDD.md](docs/SDD.md). La tabla ampliada está en [docs/COMPARATIVA-FORK-CTT.md](docs/COMPARATIVA-FORK-CTT.md).
 
 | Dato | Oficial CTT (`ctt-gob-es/clienteafirma`) | Este fork (`Soluciones-Alexendros/clienteafirma-alexendros`) |
 |---|---|---|
-| Línea de producto | Autofirma 1.9.x | `1.9.1` (`clienteafirma.version`) |
+| Línea de producto | Autofirma 1.9.x | Baseline `1.9.1`; Maven `1.9.2`; legible `1_9_1` |
 | Licencia | GPL-2.0-or-later / EUPL-1.1 | La misma |
 | JDK de compilación del cliente | 8 | 8 (`jdk.version=1.8`) |
 | Protocolo `afirma://` | Sí | Sí, el mismo |

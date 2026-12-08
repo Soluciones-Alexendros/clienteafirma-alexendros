@@ -8,7 +8,8 @@
 
 **Canónico comunitario:** [Soluciones-Alexendros/clienteafirma-alexendros](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros)  
 **Upstream oficial:** [ctt-gob-es/clienteafirma](https://github.com/ctt-gob-es/clienteafirma) (Centro de Transferencia de Tecnología)  
-**Línea de producto:** Autofirma **1.9.1** · Licencia dual **GPL 2+ / EUPL 1.1**
+**Línea de producto:** Autofirma **1.9.x** · Licencia dual **GPL 2+ / EUPL 1.1**  
+**Identidades de versión del fork:** baseline documentada **1.9.1** (`docs/BASELINE.txt`) · Maven **1.9.2** (`pom.xml` / `clienteafirma.version`) · nombre legible histórico **1_9_1** (`afirma.legible.version`). Contrato: [SDD.md](SDD.md) · corte: [corte/MANIFIESTO.md](corte/MANIFIESTO.md).
 
 ---
 
