@@ -32,7 +32,7 @@ Los estados distinguen **confirmado**, **parcial**, **pendiente de reproducción
 | Elemento | Decisión | Evidencia y salida | Responsable / fecha |
 | --- | --- | --- | --- |
 | `org.ini4j:ini4j 0.5.4` · CVE-2022-41404 | **Riesgo temporal retirado por T1:** exclusión de `proxy-vole`; no queda excepción activa cuando se integra PR #138. | Árbol inicial `proxy-vole 1.0.18 → ini4j 0.5.4`; después 0 coincidencias. `docs/proxy-detection.md`, `ProxyUtilTest`, `make test` y `verify` verdes. | Alejandro · 2026-11-03. |
-| `mcp 1.29.0` (#23/#25) y `wcmatch 8.5.2` (#24/#26) en CI | **Aceptado temporalmente:** Semgrep 1.188.0 sigue fijando `mcp==1.29.0` y `wcmatch~=8.3`; alertas abiertas (alta + media) documentadas como riesgo tolerable, sin dismiss. `opentelemetry-api` quedó cerrado con 1.45.3 (#21/#22). | `docs/dependabot-ci.md`: constraints, GHSA/CVE reales y lock con hashes. Actualizar cuando Semgrep permita `mcp>=1.30.0` y `wcmatch>=11.2`. | Alejandro · revisar al nuevo Semgrep y antes de 2027-02-03. |
+| `mcp 1.29.0` (#23/#25) y `wcmatch 8.5.2` (#24/#26) en CI | **Aceptado temporalmente:** Semgrep 1.188.0 (última, revalidada 2026-12-08) sigue fijando `mcp==1.29.0` y `wcmatch~=8.3`; alertas abiertas (alta + media) documentadas como riesgo tolerable, sin dismiss. `opentelemetry-api` quedó cerrado con 1.45.3 (#21/#22). | `docs/dependabot-ci.md`: constraints, GHSA/CVE reales, `ResolutionImpossible` reproducido y lock con hashes. Upstream: semgrep#11992/#12057/#12098/#12018. Actualizar cuando Semgrep permita `mcp>=1.30.0` y `wcmatch>=11.2`. | Alejandro · revisar al nuevo Semgrep y antes de 2027-02-03. |
 
 ## Scorecard y BinaryArtifacts aceptados
 
