@@ -81,7 +81,7 @@ public class AfirmaWebSocketServerManager {
 					break;
 
 				default:
-					instance = new AfirmaWebSocketServer(port, channelInfo.getIdSession());
+					instance = new AfirmaWebSocketServer(port, channelInfo.getIdSession(), requestedProtocolVersion);
 					break;
 				}
 

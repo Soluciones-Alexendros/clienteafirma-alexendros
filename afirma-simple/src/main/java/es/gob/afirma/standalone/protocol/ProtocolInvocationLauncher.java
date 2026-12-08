@@ -103,9 +103,23 @@ public final class ProtocolInvocationLauncher {
     private static Thread activeWaitingThread = null;
 
     /**
-     * Versi&oacute;n del protocolo de comunicaci&oacute;n solicitada.
+     * Versi&oacute;n del protocolo de la operaci&oacute;n en curso (por hilo).
+     * Evita mezclar versiones entre operaciones concurrentes (P03).
      */
-    private static ProtocolVersion requestedProtocolVersion = null;
+    private static final ThreadLocal<ProtocolVersion> CURRENT_PROTOCOL_VERSION = new ThreadLocal<>();
+
+    /** @return Versi&oacute;n negociada de la operaci&oacute;n del hilo actual. */
+    static ProtocolVersion getRequestedProtocolVersion() {
+    	return CURRENT_PROTOCOL_VERSION.get();
+    }
+
+    private static void setRequestedProtocolVersion(final ProtocolVersion protocolVersion) {
+    	CURRENT_PROTOCOL_VERSION.set(protocolVersion);
+    }
+
+    private static void clearRequestedProtocolVersion() {
+    	CURRENT_PROTOCOL_VERSION.remove();
+    }
 
     private static LoadKeystoreTask loadKeyStoreTask = null;
 
@@ -166,7 +180,7 @@ public final class ProtocolInvocationLauncher {
     	// de protocolo 4.1, y as&iacute; sabremos que podemos usar las mejoras de Autoscript y
     	// Autofirma 1.10.
 		if (protocolVersion.getMajorVersion() == 4 && scriptVesionCode > 3) {
-			requestedProtocolVersion = ProtocolVersion.getInstance(ProtocolVersion.VERSION_4_1);
+			setRequestedProtocolVersion(ProtocolVersion.getInstance(ProtocolVersion.VERSION_4_1));
 		}
     }
 
@@ -184,6 +198,8 @@ public final class ProtocolInvocationLauncher {
 	 * @return Resultado de la operaci&oacute;n.
 	 */
     public static String launch(final String urlString, final ProtocolVersion protocolVersion, final boolean bySocket)  {
+
+        try {
 
     	LOGGER.info("Se recibe una llamada de operacion"); //$NON-NLS-1$
 
@@ -221,7 +237,7 @@ public final class ProtocolInvocationLauncher {
         // Por defecto, usaremos la version de protocolo proporcionada para la operacion,
         // aunque se extraera de la URL de llamada en caso de se una peticion de apertura de
         // servicio de sockets o websockets
-        requestedProtocolVersion = protocolVersion;
+        setRequestedProtocolVersion(protocolVersion);
 
         // Extraemos los parametros de la URL
         final Map<String, String> urlParams = extractParams(urlString);
@@ -260,8 +276,8 @@ public final class ProtocolInvocationLauncher {
         if (urlString.startsWith("afirma://websocket?") || urlString.startsWith("afirma://websocket/?")) { //$NON-NLS-1$ //$NON-NLS-2$
         	LOGGER.info("Se inicia el modo de comunicacion por websockets"); //$NON-NLS-1$
 
-        	requestedProtocolVersion = getVersion(urlParams);
-        	reviewProtocolVersion(requestedProtocolVersion, jvc);
+        	setRequestedProtocolVersion(getVersion(urlParams));
+        	reviewProtocolVersion(getRequestedProtocolVersion(), jvc);
 
         	final ChannelInfo channelInfo = getChannelInfo(urlParams);
 
@@ -277,19 +293,19 @@ public final class ProtocolInvocationLauncher {
         		// A partir de Autoscript 1.10 se admite la llamada asincrona a traves de Websockets
         		final boolean asynchronous = jvc > 3;
 
-        		AfirmaWebSocketServerManager.startService(channelInfo, requestedProtocolVersion, asynchronous);
+        		AfirmaWebSocketServerManager.startService(channelInfo, getRequestedProtocolVersion(), asynchronous);
         	} catch (final UnsupportedProtocolException e) {
         		LOGGER.log(Level.SEVERE, "La version del protocolo no esta soportada (" + e.getVersion() + "). Se cerrara la aplicacion" , e); //$NON-NLS-1$ //$NON-NLS-2$
-        		ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
+        		ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
         		forceCloseApplication(0);
         	}
         	catch (final SocketOperationException e) {
         		LOGGER.log(Level.SEVERE, "No se pudo abrir ninguno de los puertos proporcionados. Se cerrara la aplicacion", e); //$NON-NLS-1$
-        		ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, SimpleErrorCode.Internal.SOCKET_INITIALIZING_ERROR);
+        		ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), SimpleErrorCode.Internal.SOCKET_INITIALIZING_ERROR);
         		forceCloseApplication(0);
         	} catch (final SllKeyStoreException e) {
         		LOGGER.log(Level.SEVERE, "No se ha encontrado o no ha podido cargarse el almacen del certificado SSL. Se cerrara la aplicacion", e); //$NON-NLS-1$
-        		ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, SimpleErrorCode.Internal.LOADING_SSL_KEYSTORE_ERROR);
+        		ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), SimpleErrorCode.Internal.LOADING_SSL_KEYSTORE_ERROR);
         		forceCloseApplication(0);
 			}
 
@@ -298,8 +314,8 @@ public final class ProtocolInvocationLauncher {
 		if (urlString.startsWith("afirma://service?") || urlString.startsWith("afirma://service/?")) { //$NON-NLS-1$ //$NON-NLS-2$
         	LOGGER.info("Se inicia el modo de comunicacion por sockets"); //$NON-NLS-1$
 
-        	requestedProtocolVersion = getVersion(urlParams);
-        	reviewProtocolVersion(requestedProtocolVersion, jvc);
+        	setRequestedProtocolVersion(getVersion(urlParams));
+        	reviewProtocolVersion(getRequestedProtocolVersion(), jvc);
 
         	final ChannelInfo channelInfo = getChannelInfo(urlParams);
 
@@ -308,23 +324,23 @@ public final class ProtocolInvocationLauncher {
         	if (channelInfo.getPorts() == null) {
         		LOGGER.log(Level.SEVERE, "No se ha proporcionado el listado de puertos para la conexion"); //$NON-NLS-1$
         		final ErrorCode errorCode = SimpleErrorCode.Request.PORTS_NOT_FOUND;
-        		ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, errorCode);
-        		return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, errorCode);
+        		ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), errorCode);
+        		return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), errorCode);
         	}
 
         	try {
-        		ServiceInvocationManager.startService(channelInfo, requestedProtocolVersion);
+        		ServiceInvocationManager.startService(channelInfo, getRequestedProtocolVersion());
         	} catch (final UnsupportedProtocolException e) {
         		LOGGER.severe("La version del protocolo no esta soportada (" + e.getVersion() + "): " + e); //$NON-NLS-1$ //$NON-NLS-2$
-        		ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-        		return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+        		ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+        		return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
         	} catch (final SllKeyStoreException e) {
         		LOGGER.log(Level.SEVERE, "No se ha encontrado o no ha podido cargarse el almacen del certificado SSL. Se cerrara la aplicacion", e); //$NON-NLS-1$
-        		ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, SimpleErrorCode.Internal.LOADING_SSL_KEYSTORE_ERROR);
-        		return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+        		ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), SimpleErrorCode.Internal.LOADING_SSL_KEYSTORE_ERROR);
+        		return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final IOException e) {
         		LOGGER.log(Level.SEVERE, "No se ha podido abrir el socket o se ha cerrado durante la operacion. Se cierra la aplicacion", e); //$NON-NLS-1$
-        		ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, SimpleErrorCode.Internal.SOCKET_INITIALIZING_ERROR);
+        		ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), SimpleErrorCode.Internal.SOCKET_INITIALIZING_ERROR);
         		forceCloseApplication(0);
 			}
 
@@ -368,14 +384,14 @@ public final class ProtocolInvocationLauncher {
                 	} catch (final IntermediateServerErrorSendedException e) {
                 		LOGGER.log(Level.SEVERE, "Se obtuvo un error al descargar los datos del servidor intermedio", e); //$NON-NLS-1$
                 		processIntermediateServiceError(e.getMessage(), e.getErrorCode(), params.getStorageServletUrl(), params.getId());
-                		return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                		return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 	}
                 }
 
                 // Si la peticion no se hizo a traves de socket/websocket, la version de protocolo se indica en la propia operacion
-                if (requestedProtocolVersion == null) {
-               		requestedProtocolVersion = parseProtocolVersion(params.getMinimumProtocolVersion());
-                	reviewProtocolVersion(requestedProtocolVersion, jvc);
+                if (getRequestedProtocolVersion() == null) {
+               		setRequestedProtocolVersion(parseProtocolVersion(params.getMinimumProtocolVersion()));
+                	reviewProtocolVersion(getRequestedProtocolVersion(), jvc);
                 }
 
                 // En caso de comunicacion por servidor intermedio, solicitamos, si corresponde,
@@ -385,21 +401,21 @@ public final class ProtocolInvocationLauncher {
                 }
 
 				LOGGER.info(
-						"Se inicia la operacion de firma de lote. Version de protocolo: " + requestedProtocolVersion); //$NON-NLS-1$
+						"Se inicia la operacion de firma de lote. Version de protocolo: " + getRequestedProtocolVersion()); //$NON-NLS-1$
 
 				String msg;
                 try {
-                    msg = ProtocolInvocationLauncherBatch.processBatch(params, requestedProtocolVersion);
+                    msg = ProtocolInvocationLauncherBatch.processBatch(params, getRequestedProtocolVersion());
 				}
                 catch(final AOCancelledOperationException e) {
                 	LOGGER.severe("Operacion de firma por lotes cancelada por el usuario"); //$NON-NLS-1$
-                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 }
 				// solo entra en la excepcion en el caso de que haya que devolver errores a
 				// traves del servidor intermedio
                 catch (final SocketOperationException e) {
                     LOGGER.log(Level.SEVERE, "Error durante la operacion de firma por lotes", e); //$NON-NLS-1$
-                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 }
 
                 // Si no es por sockets, se devuelve el resultado al servidor y detenemos la
@@ -412,13 +428,13 @@ public final class ProtocolInvocationLauncher {
                 return msg;
         	} catch (final ParameterException e) {
                 LOGGER.log(Level.SEVERE, "Error en los parametros de firma por lotes: " + e, e); //$NON-NLS-1$
-				ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+				ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final Exception e) {
                 LOGGER.log(Level.SEVERE, "Error en la operacion de firma por lotes: " + e, e); //$NON-NLS-1$
 				final ErrorCode errorCode = SimpleErrorCode.Internal.UNKNOWN_BATCH_ERROR;
-                ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, errorCode);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, errorCode);
+                ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), errorCode);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), errorCode);
             }
         }
 		if (urlString.startsWith("afirma://selectcert?") || urlString.startsWith("afirma://selectcert/?")) { //$NON-NLS-1$ //$NON-NLS-2$
@@ -453,14 +469,14 @@ public final class ProtocolInvocationLauncher {
         			} catch (final IntermediateServerErrorSendedException e) {
         				LOGGER.log(Level.SEVERE, "Se obtuvo un error al descargar los datos del servidor intermedio", e); //$NON-NLS-1$
         				processIntermediateServiceError(e.getMessage(), e.getErrorCode(), params.getStorageServletUrl(), params.getId());
-        				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+        				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
         			}
         		}
 
         		// Si la peticion no se hizo a traves de socket/websocket, la version de protocolo se indica en la propia operacion
-        		if (requestedProtocolVersion == null) {
-        			requestedProtocolVersion = parseProtocolVersion(params.getMinimumProtocolVersion());
-        			reviewProtocolVersion(requestedProtocolVersion, jvc);
+        		if (getRequestedProtocolVersion() == null) {
+        			setRequestedProtocolVersion(parseProtocolVersion(params.getMinimumProtocolVersion()));
+        			reviewProtocolVersion(getRequestedProtocolVersion(), jvc);
         		}
 
         		// En caso de comunicacion por servidor intermedio, solicitamos, si corresponde,
@@ -470,12 +486,12 @@ public final class ProtocolInvocationLauncher {
         		}
 
         		LOGGER.info("Se inicia la operacion de seleccion de certificado. Version de protocolo: " //$NON-NLS-1$
-        				+ requestedProtocolVersion);
+        				+ getRequestedProtocolVersion());
 
         		String msg;
         		boolean errorConnectingServer = false;
         		try {
-        			msg = ProtocolInvocationLauncherSelectCert.processSelectCert(params, requestedProtocolVersion);
+        			msg = ProtocolInvocationLauncherSelectCert.processSelectCert(params, getRequestedProtocolVersion());
         		}
         		catch (final SSLHandshakeException e) {
 					LOGGER.log(Level.SEVERE, "Error al realizar una conexion segura con el servidor", e); //$NON-NLS-1$
@@ -486,13 +502,13 @@ public final class ProtocolInvocationLauncher {
 				}
         		catch(final AOCancelledOperationException e) {
         			LOGGER.severe("Operacion de seleccion de certificado cancelada por el usuario"); //$NON-NLS-1$
-        			msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+        			msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
         		}
         		// solo entra en la excepcion en el caso de que haya que devolver errores a
         		// traves del servidor intermedio
         		catch (final SocketOperationException e) {
         			LOGGER.log(Level.SEVERE, "Error durante la operacion de seleccion de certificado", e); //$NON-NLS-1$
-        			msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+        			msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
         		}
 
         		// Si no es por sockets, y si no hay errores de conexion con el servidor,
@@ -506,13 +522,13 @@ public final class ProtocolInvocationLauncher {
         		return msg;
         	} catch (final ParameterException e) {
         		LOGGER.log(Level.SEVERE, "Error en los parametros de seleccion de certificados: " + e, e); //$NON-NLS-1$
-        		ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-        		return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+        		ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+        		return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
         	} catch (final Exception e) {
         		LOGGER.log(Level.SEVERE, "Error en los parametros de seleccion de certificados: " + e, e); //$NON-NLS-1$
         		final ErrorCode errorCode = SimpleErrorCode.Internal.UNKNOWN_SELECTING_CERT_ERROR;
-        		ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, errorCode);
-        		return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, errorCode);
+        		ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), errorCode);
+        		return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), errorCode);
         	}
         }
 		if (urlString.startsWith("afirma://save?") || urlString.startsWith("afirma://save/?")) { //$NON-NLS-1$ //$NON-NLS-2$
@@ -549,14 +565,14 @@ public final class ProtocolInvocationLauncher {
                 	} catch (final IntermediateServerErrorSendedException e) {
                 		LOGGER.log(Level.SEVERE, "Se obtuvo un error al descargar los datos del servidor intermedio", e); //$NON-NLS-1$
                 		processIntermediateServiceError(e.getMessage(), e.getErrorCode(), params.getStorageServletUrl(), params.getId());
-                		return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                		return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 	}
                 }
 
         		// Si la peticion no se hizo a traves de socket/websocket, la version de protocolo se indica en la propia operacion
-        		if (requestedProtocolVersion == null) {
-        			requestedProtocolVersion = parseProtocolVersion(params.getMinimumProtocolVersion());
-        			reviewProtocolVersion(requestedProtocolVersion, jvc);
+        		if (getRequestedProtocolVersion() == null) {
+        			setRequestedProtocolVersion(parseProtocolVersion(params.getMinimumProtocolVersion()));
+        			reviewProtocolVersion(getRequestedProtocolVersion(), jvc);
         		}
 
                 // En caso de comunicacion por servidor intermedio, solicitamos, si corresponde,
@@ -565,21 +581,21 @@ public final class ProtocolInvocationLauncher {
                 	requestWait(params.getStorageServletUrl(), params.getId());
                 }
 
-                LOGGER.info("Se inicia la operacion de guardado. Version de protocolo: " + requestedProtocolVersion); //$NON-NLS-1$
+                LOGGER.info("Se inicia la operacion de guardado. Version de protocolo: " + getRequestedProtocolVersion()); //$NON-NLS-1$
 
                 String msg;
                 try {
-                	msg = ProtocolInvocationLauncherSave.processSave(params, requestedProtocolVersion);
+                	msg = ProtocolInvocationLauncherSave.processSave(params, getRequestedProtocolVersion());
                 }
                 catch(final AOCancelledOperationException e) {
                     LOGGER.severe("Operacion de guardado de datos cancelada por el usuario"); //$NON-NLS-1$
-                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 }
 				// solo entra en la excepcion en el caso de que haya que devolver errores a
 				// traves del servidor intermedio
                 catch (final SocketOperationException e) {
                 	LOGGER.log(Level.SEVERE, "Error en la operacion de guardado: " + e, e); //$NON-NLS-1$
-                	msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                	msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 }
 
                 // Si no es por sockets, se devuelve el resultado al servidor y detenemos la
@@ -593,21 +609,21 @@ public final class ProtocolInvocationLauncher {
 
 			} catch (final NeedsUpdatedVersionException e) {
                 LOGGER.severe("Se necesita una version mas moderna de Autofirma para procesar la peticion: " + e); //$NON-NLS-1$
-				ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+				ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final ParameterLocalAccessRequestedException e) {
                 LOGGER.severe("Se ha pedido un acceso a una direccion local (localhost o 127.0.0.1): " + e); //$NON-NLS-1$
-				ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+				ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final ParameterException e) {
             	LOGGER.log(Level.SEVERE, "Error en los parametros de guardado", e); //$NON-NLS-1$
-            	ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+            	ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final Exception e) {
             	LOGGER.log(Level.SEVERE, "Error en los parametros de guardado", e); //$NON-NLS-1$
 				final ErrorCode errorCode = SimpleErrorCode.Internal.UNKNOWN_SAVING_DATA_ERROR;
-                ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, errorCode);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, errorCode);
+                ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), errorCode);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), errorCode);
             }
         }
 		if (urlString.startsWith("afirma://signandsave?") || urlString.startsWith("afirma://signandsave/?")) { //$NON-NLS-1$ //$NON-NLS-2$
@@ -645,14 +661,14 @@ public final class ProtocolInvocationLauncher {
                 	} catch (final IntermediateServerErrorSendedException e) {
                 		LOGGER.log(Level.SEVERE, "Se obtuvo un error al descargar los datos del servidor intermedio", e); //$NON-NLS-1$
                 		processIntermediateServiceError(e.getMessage(), e.getErrorCode(), params.getStorageServletUrl(), params.getId());
-                		return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                		return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 	}
                 }
 
         		// Si la peticion no se hizo a traves de socket/websocket, la version de protocolo se indica en la propia operacion
-        		if (requestedProtocolVersion == null) {
-        			requestedProtocolVersion = parseProtocolVersion(params.getMinimumProtocolVersion());
-        			reviewProtocolVersion(requestedProtocolVersion, jvc);
+        		if (getRequestedProtocolVersion() == null) {
+        			setRequestedProtocolVersion(parseProtocolVersion(params.getMinimumProtocolVersion()));
+        			reviewProtocolVersion(getRequestedProtocolVersion(), jvc);
         		}
 
                 // En caso de comunicacion por servidor intermedio, solicitamos, si corresponde,
@@ -662,22 +678,22 @@ public final class ProtocolInvocationLauncher {
                 }
 
 				LOGGER.info("Se inicia la operacion de firma y guardado. Version de protocolo: " //$NON-NLS-1$
-						+ requestedProtocolVersion);
+						+ getRequestedProtocolVersion());
 
 				String msg;
                 try {
-                	final StringBuilder dataToSend =  ProtocolInvocationLauncherSignAndSave.processSign(params, requestedProtocolVersion);
+                	final StringBuilder dataToSend =  ProtocolInvocationLauncherSignAndSave.processSign(params, getRequestedProtocolVersion());
                 	msg = dataToSend.toString();
                 }
                 catch(final AOCancelledOperationException e) {
                     LOGGER.severe("Operacion de firma y guardado cancelada por el usuario"); //$NON-NLS-1$
-                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 }
 				// solo entra en la excepcion en el caso de que haya que devolver errores a
 				// traves del servidor intermedio
                 catch(final SocketOperationException e) {
                     LOGGER.severe("Error durante la operacion de firma y guardado: " + e); //$NON-NLS-1$
-                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 }
 
                 // Si no es por sockets, se devuelve el resultado al servidor y detenemos la
@@ -690,21 +706,21 @@ public final class ProtocolInvocationLauncher {
                 return msg;
 			} catch (final NeedsUpdatedVersionException e) {
                 LOGGER.severe("Se necesita una version mas moderna de Autofirma para procesar la peticion: " + e); //$NON-NLS-1$
-				ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+				ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final ParameterLocalAccessRequestedException e) {
                 LOGGER.severe("Se ha pedido un acceso a una direccion local (localhost o 127.0.0.1): " + e); //$NON-NLS-1$
-                ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final ParameterException e) {
                 LOGGER.log(Level.SEVERE, "Error en los parametros de firma y guardado: " + e, e); //$NON-NLS-1$
-                ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final Exception e) {
                 LOGGER.log(Level.SEVERE, "Error en los parametros de firma y guardado: " + e, e); //$NON-NLS-1$
                 final ErrorCode errorCode = ErrorCode.Internal.UNKNOWN_SIGNING_ERROR;
-                ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, errorCode);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, errorCode);
+                ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), errorCode);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), errorCode);
             }
         }
 		if (urlString.startsWith("afirma://sign?")        || urlString.startsWith("afirma://sign/?") || //$NON-NLS-1$ //$NON-NLS-2$
@@ -746,14 +762,14 @@ public final class ProtocolInvocationLauncher {
                 	} catch (final IntermediateServerErrorSendedException e) {
                 		LOGGER.log(Level.SEVERE, "Se obtuvo un error al descargar los datos del servidor intermedio", e); //$NON-NLS-1$
                 		processIntermediateServiceError(e.getMessage(), e.getErrorCode(), params.getStorageServletUrl(), params.getId());
-                		return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                		return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 	}
                 }
 
         		// Si la peticion no se hizo a traves de socket/websocket, la version de protocolo se indica en la propia operacion
-        		if (requestedProtocolVersion == null) {
-        			requestedProtocolVersion = parseProtocolVersion(params.getMinimumProtocolVersion());
-        			reviewProtocolVersion(requestedProtocolVersion, jvc);
+        		if (getRequestedProtocolVersion() == null) {
+        			setRequestedProtocolVersion(parseProtocolVersion(params.getMinimumProtocolVersion()));
+        			reviewProtocolVersion(getRequestedProtocolVersion(), jvc);
         		}
 
                 // En caso de comunicacion por servidor intermedio, solicitamos, si corresponde,
@@ -762,22 +778,22 @@ public final class ProtocolInvocationLauncher {
                 	requestWait(params.getStorageServletUrl(), params.getId());
                 }
 
-                LOGGER.info("Se inicia la operacion de firma. Version de protocolo: " + requestedProtocolVersion); //$NON-NLS-1$
+                LOGGER.info("Se inicia la operacion de firma. Version de protocolo: " + getRequestedProtocolVersion()); //$NON-NLS-1$
 
                 String msg;
                 try {
-                	final StringBuilder dataToSend = ProtocolInvocationLauncherSign.processSign(params, requestedProtocolVersion, null);
+                	final StringBuilder dataToSend = ProtocolInvocationLauncherSign.processSign(params, getRequestedProtocolVersion(), null);
                 	msg = dataToSend.toString();
                 }
                 catch(final AOCancelledOperationException e) {
                     LOGGER.severe("Operacion de firma cancelada por el usuario"); //$NON-NLS-1$
-                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 }
 				// solo entra en la excepcion en el caso de que haya que devolver errores a
 				// traves del servidor intermedio
                 catch(final SocketOperationException e) {
                     LOGGER.severe("Error durante la operacion de firma: " + e); //$NON-NLS-1$
-                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 }
 
                 // Si no es por sockets, se devuelve el resultado al servidor y detenemos la
@@ -790,21 +806,21 @@ public final class ProtocolInvocationLauncher {
                 return msg;
             } catch (final NeedsUpdatedVersionException e) {
                 LOGGER.severe("Se necesita una version mas moderna de Autofirma para procesar la peticion: " + e); //$NON-NLS-1$
-				ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+				ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final ParameterLocalAccessRequestedException e) {
                 LOGGER.severe("Se ha pedido un acceso a una direccion local (localhost o 127.0.0.1): " + e); //$NON-NLS-1$
-                ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final ParameterException e) {
             	LOGGER.log(Level.SEVERE, "Error en los parametros de firma", e); //$NON-NLS-1$
-            	ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+            	ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final Exception e) {
             	LOGGER.log(Level.SEVERE, "Error en los parametros de firma", e); //$NON-NLS-1$
             	final ErrorCode errorCode = ErrorCode.Internal.UNKNOWN_SIGNING_ERROR;
-                ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, errorCode);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, errorCode);
+                ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), errorCode);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), errorCode);
             }
         }
 		if (urlString.startsWith("afirma://load?") || urlString.startsWith("afirma://load/?")) { //$NON-NLS-1$ //$NON-NLS-2$
@@ -839,14 +855,14 @@ public final class ProtocolInvocationLauncher {
                 	} catch (final IntermediateServerErrorSendedException e) {
                 		LOGGER.log(Level.SEVERE, "Se obtuvo un error al descargar los datos del servidor intermedio", e); //$NON-NLS-1$
                 		processIntermediateServiceError(e.getMessage(), e.getErrorCode(), params.getStorageServletUrl(), params.getId());
-                		return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                		return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 	}
                 }
 
         		// Si la peticion no se hizo a traves de socket/websocket, la version de protocolo se indica en la propia operacion
-        		if (requestedProtocolVersion == null) {
-        			requestedProtocolVersion = parseProtocolVersion(params.getMinimumProtocolVersion());
-        			reviewProtocolVersion(requestedProtocolVersion, jvc);
+        		if (getRequestedProtocolVersion() == null) {
+        			setRequestedProtocolVersion(parseProtocolVersion(params.getMinimumProtocolVersion()));
+        			reviewProtocolVersion(getRequestedProtocolVersion(), jvc);
         		}
 
                 // En caso de comunicacion por servidor intermedio, solicitamos, si corresponde,
@@ -855,21 +871,21 @@ public final class ProtocolInvocationLauncher {
                 	requestWait(params.getStorageServletUrl(), params.getId());
                 }
 
-                LOGGER.info("Se inicia la operacion de carga. Version de protocolo: " + requestedProtocolVersion); //$NON-NLS-1$
+                LOGGER.info("Se inicia la operacion de carga. Version de protocolo: " + getRequestedProtocolVersion()); //$NON-NLS-1$
 
                 String msg;
                 try {
-                    msg = ProtocolInvocationLauncherLoad.processLoad(params, requestedProtocolVersion);
+                    msg = ProtocolInvocationLauncherLoad.processLoad(params, getRequestedProtocolVersion());
                 }
                 catch(final AOCancelledOperationException e) {
                     LOGGER.severe("Operacion de carga de datos cancelada por el usuario"); //$NON-NLS-1$
-                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 }
 				// solo entra en la excepcion en el caso de que haya que devolver errores a
 				// traves del servidor intermedio
                 catch(final SocketOperationException e) {
                     LOGGER.severe("Error durante la operacion de carga de fichero: " + e); //$NON-NLS-1$
-                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                    msg = ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
                 }
 
                 // Si no es por sockets, se devuelve el resultado al servidor y detenemos la
@@ -882,21 +898,21 @@ public final class ProtocolInvocationLauncher {
                 return msg;
 			} catch (final NeedsUpdatedVersionException e) {
                 LOGGER.severe("Se necesita una version mas moderna de Autofirma para procesar la peticion: " + e); //$NON-NLS-1$
-				ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+				ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final ParameterLocalAccessRequestedException e) {
                 LOGGER.severe("Se ha pedido un acceso a una direccion local (localhost o 127.0.0.1): " + e); //$NON-NLS-1$
-                ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+                ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final ParameterException e) {
                 LOGGER.severe("Error en los parametros de carga: " + e); //$NON-NLS-1$
-				ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, e);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, e.getErrorCode());
+				ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), e);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), e.getErrorCode());
 			} catch (final Exception e) {
                 LOGGER.severe("Error desconocido en la operacion de carga: " + e); //$NON-NLS-1$
                 final ErrorCode errorCode = SimpleErrorCode.Internal.UNKNOWN_LOADING_DATA_ERROR;
-                ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, errorCode);
-				return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, errorCode);
+                ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), errorCode);
+				return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), errorCode);
             }
         }
 
@@ -905,8 +921,12 @@ public final class ProtocolInvocationLauncher {
 		);
 
 		final ErrorCode errorCode = SimpleErrorCode.Request.UNSUPPORTED_OPERATION;
-		ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, errorCode);
-		return ProtocolInvocationLauncherErrorManager.getErrorMessage(requestedProtocolVersion, errorCode);
+		ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), errorCode);
+		return ProtocolInvocationLauncherErrorManager.getErrorMessage(getRequestedProtocolVersion(), errorCode);
+
+        } finally {
+            clearRequestedProtocolVersion();
+        }
     }
 
     /**
@@ -920,7 +940,7 @@ public final class ProtocolInvocationLauncher {
     	if (storageServerUrl != null && id != null) {
     		sendDataToServer(msg, storageServerUrl.toString(), id);
     	} else {
-    		ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, errorCode);
+    		ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), errorCode);
     	}
     }
 
@@ -965,14 +985,14 @@ public final class ProtocolInvocationLauncher {
 				IntermediateServerUtil.sendData(data, serviceUrl, id);
 			} catch (final SocketTimeoutException e) {
 				LOGGER.log(Level.SEVERE, "Se excedio el tiempo de espera maximo en la llamada al servicio de guardado del servidor intermedio", e); //$NON-NLS-1$
-				ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, SimpleErrorCode.Communication.SENDING_RESULT_TIMEOUT);
+				ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), SimpleErrorCode.Communication.SENDING_RESULT_TIMEOUT);
 			}
 			catch (final InvalidDomainSSLCertificateException e) {
 				LOGGER.log(Level.SEVERE, "El certificado SSL no esta expedido para el dominio al que pertenece el servidor: " + e, e); //$NON-NLS-1$
-				ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, ErrorCode.Communication.INVALID_DOMAIN_SSL_CERTIFICATE_ERROR, e.getHost());
+				ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), ErrorCode.Communication.INVALID_DOMAIN_SSL_CERTIFICATE_ERROR, e.getHost());
 			}catch (final Exception e) {
 				LOGGER.log(Level.SEVERE, "Error al enviar los datos al servidor intermedio: " + e, e); //$NON-NLS-1$
-				ProtocolInvocationLauncherErrorManager.showError(requestedProtocolVersion, SimpleErrorCode.Communication.SENDING_RESULT_OPERATION);
+				ProtocolInvocationLauncherErrorManager.showError(getRequestedProtocolVersion(), SimpleErrorCode.Communication.SENDING_RESULT_OPERATION);
 			}
 		}
 	}
