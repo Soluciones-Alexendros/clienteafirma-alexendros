@@ -10,9 +10,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.logging.Logger;
 
 /**
@@ -23,6 +21,15 @@ public final class FirefoxProfilePathDiscovery {
 
 	private static final Logger LOGGER = Logger.getLogger("es.gob.afirma"); //$NON-NLS-1$
 
+	/** Ruta relativa del {@code profiles.ini} de una instalaci&oacute;n Snap. */
+	private static final String SNAP_PROFILES_INI = "snap/firefox/common/.mozilla/firefox/profiles.ini"; //$NON-NLS-1$
+
+	/** Ruta relativa del {@code profiles.ini} XDG de Firefox reciente. */
+	private static final String XDG_PROFILES_INI = ".config/mozilla/firefox/profiles.ini"; //$NON-NLS-1$
+
+	/** Ruta relativa del {@code profiles.ini} nativo. */
+	private static final String NATIVE_PROFILES_INI = ".mozilla/firefox/profiles.ini"; //$NON-NLS-1$
+
 	private FirefoxProfilePathDiscovery() {
 		// no instanciable
 	}
@@ -30,18 +37,26 @@ public final class FirefoxProfilePathDiscovery {
 	/**
 	 * Candidatos de {@code profiles.ini} bajo un directorio home, en orden de preferencia.
 	 * @param userHome Directorio home del usuario (o fixture de prueba).
-	 * @return Lista ordenada y deduplicada de ficheros candidatos (existen o no).
+	 * @return Lista ordenada de ficheros candidatos (existan o no).
 	 */
 	public static List<File> candidateProfilesIniFiles(final File userHome) {
-		final Set<String> seen = new LinkedHashSet<>();
 		final List<File> out = new ArrayList<>();
 		if (userHome == null) {
 			return out;
 		}
-		addCandidate(out, seen, new File(userHome, "snap/firefox/common/.mozilla/firefox/profiles.ini")); //$NON-NLS-1$
-		addCandidate(out, seen, new File(userHome, ".config/mozilla/firefox/profiles.ini")); //$NON-NLS-1$
-		addCandidate(out, seen, new File(userHome, ".mozilla/firefox/profiles.ini")); //$NON-NLS-1$
+		out.add(new File(userHome, SNAP_PROFILES_INI));
+		out.add(new File(userHome, XDG_PROFILES_INI));
+		out.add(defaultProfilesIniFile(userHome));
 		return out;
+	}
+
+	/**
+	 * Ruta por defecto del {@code profiles.ini} nativo de Linux / UNIX.
+	 * @param userHome Directorio home del usuario.
+	 * @return Fichero nativo, exista o no.
+	 */
+	public static File defaultProfilesIniFile(final File userHome) {
+		return new File(userHome, NATIVE_PROFILES_INI);
 	}
 
 	/**
@@ -108,13 +123,6 @@ public final class FirefoxProfilePathDiscovery {
 		}
 		else {
 			LOGGER.fine("Perfil declarado pero no usable: " + dir.getAbsolutePath()); //$NON-NLS-1$
-		}
-	}
-
-	private static void addCandidate(final List<File> out, final Set<String> seen, final File file) {
-		final String key = file.getAbsolutePath();
-		if (seen.add(key)) {
-			out.add(file);
 		}
 	}
 }

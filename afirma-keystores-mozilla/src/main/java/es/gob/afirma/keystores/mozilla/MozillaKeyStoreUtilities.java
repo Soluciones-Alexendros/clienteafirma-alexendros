@@ -525,13 +525,12 @@ public final class MozillaKeyStoreUtilities {
 			return Platform.getUserHome() + "/Library/Application Support/Firefox/profiles.ini"; //$NON-NLS-1$
 		}
 		// Linux / UNIX — descubrimiento unificado nativo / Snap / XDG (P04)
-		final File discovered = FirefoxProfilePathDiscovery.firstReadableProfilesIni(
-			new File(Platform.getUserHome())
-		);
+		final File userHome = new File(Platform.getUserHome());
+		final File discovered = FirefoxProfilePathDiscovery.firstReadableProfilesIni(userHome);
 		if (discovered != null) {
 			return discovered.getAbsolutePath();
 		}
-		return Platform.getUserHome() + "/.mozilla/firefox/profiles.ini"; //$NON-NLS-1$
+		return FirefoxProfilePathDiscovery.defaultProfilesIniFile(userHome).getAbsolutePath();
 	}
 
 	/**

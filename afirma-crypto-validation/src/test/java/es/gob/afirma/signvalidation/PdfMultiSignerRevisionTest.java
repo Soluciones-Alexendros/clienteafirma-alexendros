@@ -4,7 +4,6 @@ import java.io.ByteArrayOutputStream;
 import java.math.BigInteger;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
-import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.SecureRandom;
 import java.security.Security;
@@ -156,10 +155,6 @@ public class PdfMultiSignerRevisionTest {
 			final X509Certificate cert = new JcaX509CertificateConverter()
 				.setProvider(BouncyCastleProvider.PROVIDER_NAME)
 				.getCertificate(builder.build(contentSigner));
-			// Asegura que la clave es usable como PrivateKeyEntry vía KeyStore en memoria
-			final KeyStore ks = KeyStore.getInstance("PKCS12"); //$NON-NLS-1$
-			ks.load(null, null);
-			ks.setKeyEntry("alias", keys.getPrivate(), new char[0], new Certificate[] { cert }); //$NON-NLS-1$
 			return new SignerFixture(keys.getPrivate(), cert);
 		}
 	}

@@ -4,6 +4,8 @@
 package es.gob.afirma.core.keystores;
 
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.cert.CertificateEncodingException;
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
 import java.util.Locale;
@@ -51,7 +53,8 @@ public final class SelectedCertificateIdentity {
 		return sb.toString();
 	}
 
-	public static byte[] fingerprintOf(final X509Certificate certificate) throws Exception {
+	public static byte[] fingerprintOf(final X509Certificate certificate)
+			throws NoSuchAlgorithmException, CertificateEncodingException {
 		if (certificate == null) {
 			throw new IllegalArgumentException("El certificado no puede ser nulo"); //$NON-NLS-1$
 		}
@@ -59,7 +62,7 @@ public final class SelectedCertificateIdentity {
 	}
 
 	public static SelectedCertificateIdentity from(final String storeId, final String alias,
-			final X509Certificate certificate) throws Exception {
+			final X509Certificate certificate) throws NoSuchAlgorithmException, CertificateEncodingException {
 		return new SelectedCertificateIdentity(storeId, alias, fingerprintOf(certificate));
 	}
 
@@ -68,7 +71,8 @@ public final class SelectedCertificateIdentity {
 	 * @param certificate Certificado resuelto de nuevo en el almac&eacute;n.
 	 * @return {@code true} si la huella coincide.
 	 */
-	public boolean matches(final X509Certificate certificate) throws Exception {
+	public boolean matches(final X509Certificate certificate)
+			throws NoSuchAlgorithmException, CertificateEncodingException {
 		return Arrays.equals(this.sha256Fingerprint, fingerprintOf(certificate));
 	}
 
@@ -77,7 +81,8 @@ public final class SelectedCertificateIdentity {
 	 * @param certificate Certificado asociado a ese alias.
 	 * @return {@code true} si alias y huella coinciden con esta identidad.
 	 */
-	public boolean matchesResolved(final String sameStoreAlias, final X509Certificate certificate) throws Exception {
+	public boolean matchesResolved(final String sameStoreAlias, final X509Certificate certificate)
+			throws NoSuchAlgorithmException, CertificateEncodingException {
 		return this.alias.equals(sameStoreAlias) && matches(certificate);
 	}
 }
