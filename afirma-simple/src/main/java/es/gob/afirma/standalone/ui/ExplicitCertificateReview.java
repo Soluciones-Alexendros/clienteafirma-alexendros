@@ -21,9 +21,9 @@ public final class ExplicitCertificateReview {
 			return "Sin identidad confirmada"; //$NON-NLS-1$
 		}
 		final String store = identity.getStoreId() == null ? "(almacén no indicado)" : identity.getStoreId(); //$NON-NLS-1$
-		final String alias = identity.getAlias() == null ? "(alias vacío)" : identity.getAlias(); //$NON-NLS-1$
-		final String fp = identity.getSha256FingerprintHex();
-		return "Almacén: " + store + "\nAlias: " + alias + "\nHuella SHA-256: " + fp; //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+		return "Almacén: " + store //$NON-NLS-1$
+				+ "\nAlias: " + identity.getAlias() //$NON-NLS-1$
+				+ "\nHuella SHA-256: " + identity.getSha256FingerprintHex(); //$NON-NLS-1$
 	}
 
 	/**

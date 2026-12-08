@@ -67,37 +67,32 @@ public final class CertificateSearchFilter {
 		if (line == null) {
 			return false;
 		}
-		final NameCertificateBean bean = line.getNameCertificateBean();
-		if (matchesBean(bean, needle)) {
+		if (matchesBean(line.getNameCertificateBean(), needle)) {
 			return true;
 		}
 		final SelectedCertificateIdentity id = line.getSelectedIdentity();
-		if (id != null && normalize(id.getSha256FingerprintHex()).contains(needle)) {
-			return true;
-		}
-		return false;
+		return id != null && containsNormalized(id.getSha256FingerprintHex(), needle);
 	}
 
 	static boolean matchesBean(final NameCertificateBean bean, final String needle) {
 		if (bean == null) {
 			return false;
 		}
-		if (normalize(bean.getName()).contains(needle)) {
-			return true;
-		}
-		if (normalize(bean.getAlias()).contains(needle)) {
+		if (containsNormalized(bean.getName(), needle) || containsNormalized(bean.getAlias(), needle)) {
 			return true;
 		}
 		try {
-			if (bean.getCertificate() != null
-					&& normalize(bean.getCertificate().getIssuerX500Principal().getName()).contains(needle)) {
-				return true;
-			}
+			return bean.getCertificate() != null
+					&& containsNormalized(bean.getCertificate().getIssuerX500Principal().getName(), needle);
 		}
 		catch (final Exception ignored) {
 			// Emisor ilegible: no coincide por ese campo
+			return false;
 		}
-		return false;
+	}
+
+	static boolean containsNormalized(final String haystack, final String needle) {
+		return normalize(haystack).contains(needle);
 	}
 
 	static String normalize(final String value) {

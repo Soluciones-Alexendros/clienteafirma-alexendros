@@ -39,11 +39,11 @@ Comando: `mvn -B -pl afirma-simple -Denv=install dependency:tree -Dincludes=com.
 
 | Run | Conclusión | Nota |
 |-----|------------|------|
-| [47973488717](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973488717) (tag `dss-image-v1.9.2-h5-busybox`, H5) | **en curso** | Pin `busybox`/`busybox-binsh`/`ssl_client` ≥ `1.37.0-r32` (CVE-2026-140044) |
+| [47973488717](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973488717) (tag `dss-image-v1.9.2-h5-busybox`, H5) | **success** | Pin `busybox`/`busybox-binsh`/`ssl_client` ≥ `1.37.0-r32` (CVE-2026-140044); Trivy HIGH/CRITICAL fixable limpio |
 | [47823161380](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47823161380) (schedule 2026-12-07) | **failure** | Trivy: busybox 1.37.0-r31 → fix 1.37.0-r32 (HIGH×3) |
 | [46783814188](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/46783814188) (tras pin libfontenc) | success | Verde previo en `master` vía `workflow_dispatch` |
 
-Clasificación SDD H5: remediación busybox en [tests/interop-dss/Dockerfile](../../tests/interop-dss/Dockerfile); D7 solo PASA con run Trivy verde enlazado. SpongyCastle sigue **CONTENER**.
+Clasificación SDD H5/H5.1: imagen DSS **PASA** (run enlazado). SpongyCastle transitivo sigue **CONTENER** (no migrado). D7 de candidata = imagen PASA + SC CONTENER (no equivale a promote).
 
 ## Evidencia H2 ligada
 

@@ -78,6 +78,15 @@ public class UrlHttpManagerImpl implements UrlHttpManager {
 		// Vacio y "protected"
 	}
 
+	/**
+	 * Aviso en el logger del gestor HTTP cuando la permisividad TLS viene de
+	 * {@link #JAVA_PARAM_DISABLE_SSL_CHECKS}. Duplica el motivo ya pasado a
+	 * {@code SslSecurityManager} para que los ensayos capturen este logger.
+	 */
+	private static void logPermissiveTlsFromDisableSslChecksProperty() {
+		LOGGER.warning("TLS permisivo por " + DISABLE_SSL_CHECKS_PROPERTY_REASON); //$NON-NLS-1$
+	}
+
 	@Override
 	public byte[] readUrl(final String url, final UrlHttpMethod method) throws IOException {
 		return readUrl(url, DEFAULT_TIMEOUT, null, null, method);
@@ -239,8 +248,7 @@ public class UrlHttpManagerImpl implements UrlHttpManager {
 					try {
 						checksDisabled = SslSecurityManager.disableSslChecks((HttpsURLConnection) conn, reason);
 						if (checksDisabled && needDisableSslChecks) {
-							// Aviso redundante en el gestor HTTP: el handler de prueba captura este logger
-							LOGGER.warning("TLS permisivo por " + DISABLE_SSL_CHECKS_PROPERTY_REASON); //$NON-NLS-1$
+							logPermissiveTlsFromDisableSslChecksProperty();
 						}
 					}
 					catch(final Exception e) {

@@ -55,18 +55,13 @@ public final class DocumentSignOutcome {
 		}
 
 		public boolean hasAnySuccess() {
-			for (final DocumentSignOutcome o : this.outcomes) {
-				if (o.isSuccess()) {
-					return true;
-				}
-			}
-			return false;
+			return successCount() > 0;
 		}
 
 		public int successCount() {
 			int n = 0;
-			for (final DocumentSignOutcome o : this.outcomes) {
-				if (o.isSuccess()) {
+			for (final DocumentSignOutcome outcome : this.outcomes) {
+				if (outcome.isSuccess()) {
 					n++;
 				}
 			}

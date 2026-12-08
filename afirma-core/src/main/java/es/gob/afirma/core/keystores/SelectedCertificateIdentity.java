@@ -48,7 +48,7 @@ public final class SelectedCertificateIdentity {
 	public String getSha256FingerprintHex() {
 		final StringBuilder sb = new StringBuilder(64);
 		for (final byte b : this.sha256Fingerprint) {
-			sb.append(String.format(Locale.ROOT, "%02x", Byte.valueOf(b))); //$NON-NLS-1$
+			sb.append(String.format(Locale.ROOT, "%02x", Integer.valueOf(b & 0xff))); //$NON-NLS-1$
 		}
 		return sb.toString();
 	}

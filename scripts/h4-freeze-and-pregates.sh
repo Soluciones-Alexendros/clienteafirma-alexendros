@@ -9,6 +9,7 @@ EVID="$OUT/PREGATES.txt"
 : > "$EVID"
 
 log() { echo "$@" | tee -a "$EVID"; }
+sha256_of() { sha256sum "$1" | awk '{print $1}'; }
 
 BASE_SHA="$(git -C "$ROOT" rev-parse HEAD)"
 log "BASE_COMMIT=$BASE_SHA"
@@ -27,11 +28,11 @@ build_jar() {
 }
 
 build_jar 1
-SHA1="$(sha256sum "$OUT/autofirma-build1.jar" | awk '{print $1}')"
+SHA1="$(sha256_of "$OUT/autofirma-build1.jar")"
 # Force rebuild: touch a source marker then rebuild
 touch "$ROOT/afirma-simple/src/main/java/es/gob/afirma/standalone/SimpleAfirma.java" 2>/dev/null || true
 build_jar 2
-SHA2="$(sha256sum "$OUT/autofirma-build2.jar" | awk '{print $1}')"
+SHA2="$(sha256_of "$OUT/autofirma-build2.jar")"
 if [[ "$SHA1" == "$SHA2" ]]; then
   log "T22_DUAL_BUILD=PASA digests_identical=$SHA1"
 else
@@ -40,7 +41,7 @@ else
   log "BUILD2=$SHA2"
 fi
 cp -f "$OUT/autofirma-build2.jar" "$ROOT/afirma-simple/target/autofirma.jar"
-CAND_JAR_SHA="$(sha256sum "$ROOT/afirma-simple/target/autofirma.jar" | awk '{print $1}')"
+CAND_JAR_SHA="$(sha256_of "$ROOT/afirma-simple/target/autofirma.jar")"
 log "CANDIDATE_JAR_SHA256=$CAND_JAR_SHA"
 
 # --- DEB ---
@@ -50,7 +51,7 @@ if bash "$ROOT/scripts/f6-package-linux.sh" >>"$OUT/f6-package.log" 2>&1; then
   if [[ -n "${DEB:-}" && -f "$DEB" ]]; then
     cp -f "$DEB" "$OUT/"
     log "DEB=$(basename "$DEB")"
-    log "DEB_SHA256=$(sha256sum "$DEB" | awk '{print $1}')"
+    log "DEB_SHA256=$(sha256_of "$DEB")"
   else
     log "DEB=OMITIDO (script OK pero sin .deb — ¿dpkg-deb?)"
   fi
@@ -66,7 +67,7 @@ if (cd "$ROOT/packaging/arch" && makepkg -f --nodeps >"$OUT/makepkg.log" 2>&1); 
   if [[ -n "${PKG:-}" ]]; then
     cp -f "$PKG" "$OUT/"
     log "PKGBUILD_PKG=$(basename "$PKG")"
-    log "PKG_SHA256=$(sha256sum "$PKG" | awk '{print $1}')"
+    log "PKG_SHA256=$(sha256_of "$PKG")"
   else
     log "PKGBUILD=PASA_BUILD sin artefacto copiable"
   fi
@@ -83,7 +84,7 @@ if [[ -n "${DEB:-}" && -f "${DEB:-}" ]] && command -v dpkg-deb >/dev/null; then
   dpkg-deb -x "$DEB" "$PREFIX"
   INNER="$(find "$PREFIX" -name autofirma.jar | head -1)"
   if [[ -n "$INNER" ]]; then
-    INNER_SHA="$(sha256sum "$INNER" | awk '{print $1}')"
+    INNER_SHA="$(sha256_of "$INNER")"
     log "INSTALLED_JAR=$INNER"
     log "INSTALLED_JAR_SHA256=$INNER_SHA"
     if [[ "$INNER_SHA" == "$CAND_JAR_SHA" ]]; then
@@ -140,7 +141,7 @@ if mvn -B -DskipTests org.cyclonedx:cyclonedx-maven-plugin:2.8.1:makeAggregateBo
   -DoutputFormat=json -DoutputName=bom >"$OUT/sbom.log" 2>&1; then
   if [[ -f "$ROOT/target/bom.json" ]]; then
     cp -f "$ROOT/target/bom.json" "$OUT/bom.json"
-    log "SBOM=PASA bom.json sha256=$(sha256sum "$OUT/bom.json" | awk '{print $1}')"
+    log "SBOM=PASA bom.json sha256=$(sha256_of "$OUT/bom.json")"
   else
     log "SBOM=OMITIDO sin bom.json"
   fi

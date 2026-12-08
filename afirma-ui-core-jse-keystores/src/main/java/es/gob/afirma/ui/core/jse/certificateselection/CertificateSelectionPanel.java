@@ -501,20 +501,7 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 		this.searchField.setToolTipText(
 			CertificateSelectionDialogMessages.getString("CertificateSelectionPanel.41") //$NON-NLS-1$
 		);
-		this.searchField.getDocument().addDocumentListener(new DocumentListener() {
-			@Override
-			public void insertUpdate(final DocumentEvent e) {
-				applySearchFilter();
-			}
-			@Override
-			public void removeUpdate(final DocumentEvent e) {
-				applySearchFilter();
-			}
-			@Override
-			public void changedUpdate(final DocumentEvent e) {
-				applySearchFilter();
-			}
-		});
+		this.searchField.getDocument().addDocumentListener(newSearchDocumentListener());
 		this.add(this.searchField, c);
 
 		c.insets = new Insets(4, 15, 8, 15);
@@ -587,6 +574,23 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 		}
 	}
 
+	private DocumentListener newSearchDocumentListener() {
+		return new DocumentListener() {
+			@Override
+			public void insertUpdate(final DocumentEvent e) {
+				applySearchFilter();
+			}
+			@Override
+			public void removeUpdate(final DocumentEvent e) {
+				applySearchFilter();
+			}
+			@Override
+			public void changedUpdate(final DocumentEvent e) {
+				applySearchFilter();
+			}
+		};
+	}
+
 	static List<CertificateLine> createCertLines(
 			final NameCertificateBean[] certBeans,
 			final CertificateLineView view) {
@@ -601,23 +605,28 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 		    catch(final Exception e) {
 		        continue;
 		    }
-			certLine.setNameCertificateBean(nameCert);
-			try {
-				if (nameCert.getCertificate() != null) {
-					certLine.setSelectedIdentity(SelectedCertificateIdentity.from(
-						null,
-						nameCert.getAlias(),
-						nameCert.getCertificate()
-					));
-				}
-			}
-			catch (final Exception ex) {
-				LOGGER.log(Level.FINE, "No se pudo calcular la huella de la fila de certificado", ex); //$NON-NLS-1$
-			}
+			bindCertificateLine(certLine, nameCert);
 			certLine.setPreferredSize(new Dimension(0, CERT_LIST_ELEMENT_HEIGHT));
 			certLines.add(certLine);
 		}
 		return certLines;
+	}
+
+	/** Enlaza bean e identidad a la fila visible (alias/huella pese a omisiones). */
+	static void bindCertificateLine(final CertificateLine certLine, final NameCertificateBean nameCert) {
+		certLine.setNameCertificateBean(nameCert);
+		try {
+			if (nameCert.getCertificate() != null) {
+				certLine.setSelectedIdentity(SelectedCertificateIdentity.from(
+					null,
+					nameCert.getAlias(),
+					nameCert.getCertificate()
+				));
+			}
+		}
+		catch (final Exception ex) {
+			LOGGER.log(Level.FINE, "No se pudo calcular la huella de la fila de certificado", ex); //$NON-NLS-1$
+		}
 	}
 
 	/**

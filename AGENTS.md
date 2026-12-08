@@ -2,7 +2,7 @@
 
 - Responder en español; labels, workflows, commits y nombres de checks en inglés técnico cuando aplique a GitHub/CI.
 - Al implementar un plan de Cursor: no editar el fichero del plan; reutilizar los to-dos ya creados y completarlos hasta el final.
-- Antes de mutaciones de plataforma (crear repo remoto, push inicial, publicación, archivar repo), pedir confirmación explícita y proceder solo tras un sí.
+- Antes de mutaciones de plataforma (crear repo remoto, push inicial, tag/draft de release, promote o publicación, archivar repo), pedir confirmación explícita y proceder solo tras un sí; retener candidata sin promote si no hay sí.
 - Documentación orientada a contraste con Autofirma oficial (tablas comparativas) y a objetivos comprobables por fase; en revisiones amplias, informe dual (suite Archify HTML + markdown claro con tablas).
 - Los planes deben recuperar el programa original con revisión crítica (correcciones, ampliaciones y adiciones) antes de ejecutar oleadas nuevas.
 - Versionar artefactos Archify bajo `.archify/` (no añadirlos a `.gitignore`).
@@ -22,7 +22,7 @@
 - Clones locales opcionales `integra/`, `fire/`, toolchains en `tools/` y `dist/` están en `.gitignore`.
 - Pin de sync upstream: `docs/BASELINE.txt` (`UPSTREAM=ctt-gob-es/clienteafirma`, `BASELINE_COMMIT`).
 - Fachada P0: `make lint` / `make quality` / `make test` / `make test-community` / `make smoke` / `make validate`. Jobs CI: `quality`, `test`, `community`, `build`, `smoke` + `build-baseline` (JAR+F2). Excepciones de locks CI (p. ej. semgrep→mcp/wcmatch): `docs/dependabot-ci.md` y `requirements/ci-semgrep.*`.
-- Contrato del candidato: `docs/SDD.md` (paquetes P01–P15, ensayos T01–T24, puertas D1–D10); corte en `docs/corte/MANIFIESTO.md`. Fases históricas F0–F10 en `docs/ESTADO-FASES.md` (estado «Hecho» no acredita D1–D10). Manifiesto original: `docs/historico/propuesta-autofirma-2026.md`. MVP: `docs/MVP.md` / `bash scripts/mvp.sh` → `dist/MVP-EVIDENCE.txt`.
+- Contrato del candidato: `docs/SDD.md` (P01–P15, T01–T24, D1–D10); corte/evidencia en `docs/corte/MANIFIESTO.md` (§5 oleadas H2–H5); dossier P11 `docs/corte/H4-CANDIDATE.md`; freeze `scripts/h4-freeze-and-pregates.sh`. Arch Linux = PKGBUILD (`packaging/arch/`); FlatLaf opt-in `#568`. Fases históricas F0–F10 en `docs/ESTADO-FASES.md` («Hecho» no acredita D1–D10). Manifiesto original: `docs/historico/propuesta-autofirma-2026.md`. MVP: `docs/MVP.md` / `bash scripts/mvp.sh` → `dist/MVP-EVIDENCE.txt`.
 - SpongyCastle→BouncyCastle: F2 verde en `master` del monorepo; rama histórica `crypto/bouncycastle-jdk18on`; PR upstream `ctt-gob-es/clienteafirma#573` cerrada sin merge; seguimiento en `#572`. `strictSslChecks` va **activado por defecto** (#92); se puede desactivar en Preferencias o con `-DstrictSslChecks=false`. `strictTriphaseToken` y `strictWebSocketSession` siguen en `false` por defecto hasta T20.
 - Licencia conservada GPL-2.0+ / EUPL-1.1.
 - Archify: skill en `~/.cursor/skills/archify`; artefactos bajo `.archify/` (suite canónica 5 tipos) con texto visible en español sencillo.

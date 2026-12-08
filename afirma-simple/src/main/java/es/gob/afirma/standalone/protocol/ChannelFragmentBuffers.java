@@ -23,13 +23,11 @@ final class ChannelFragmentBuffers {
 	}
 
 	static SessionBuffers forSession(final String idSession) {
-		final String key = idSession == null ? NULL_SESSION_KEY : idSession;
-		return BY_SESSION.computeIfAbsent(key, k -> new SessionBuffers());
+		return BY_SESSION.computeIfAbsent(sessionKey(idSession), k -> new SessionBuffers());
 	}
 
 	static void clearSession(final String idSession) {
-		final String key = idSession == null ? NULL_SESSION_KEY : idSession;
-		final SessionBuffers buffers = BY_SESSION.remove(key);
+		final SessionBuffers buffers = BY_SESSION.remove(sessionKey(idSession));
 		if (buffers != null) {
 			buffers.reset();
 		}
@@ -38,6 +36,10 @@ final class ChannelFragmentBuffers {
 	/** Solo pruebas: vac&iacute;a el registro completo. */
 	static void clearAllForTest() {
 		BY_SESSION.clear();
+	}
+
+	private static String sessionKey(final String idSession) {
+		return idSession == null ? NULL_SESSION_KEY : idSession;
 	}
 
 	static final class SessionBuffers {
