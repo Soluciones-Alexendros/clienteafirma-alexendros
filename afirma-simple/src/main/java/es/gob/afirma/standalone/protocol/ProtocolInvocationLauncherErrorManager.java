@@ -40,9 +40,22 @@ final class ProtocolInvocationLauncherErrorManager {
 	private static final String DEFAULT_ERROR_PREFIX = "err-00:="; //$NON-NLS-1$
 	private static final String CANCELLATION_ERROR_PREFIX = "err-11:="; //$NON-NLS-1$
 
-	private static final boolean HEADLESS = Boolean.getBoolean(
-		"es.gob.afirma.protocolinvocation.HeadLess" //$NON-NLS-1$
-	);
+	/**
+	 * Decide en cada llamada si hay interfaz gr&aacute;fica disponible.
+	 * Evita {@code HeadlessException} en CI y en runners sin {@code DISPLAY}
+	 * aunque la clase se haya cargado antes de fijar la propiedad de sistema.
+	 */
+	private static boolean isHeadlessUi() {
+		if (Boolean.getBoolean("es.gob.afirma.protocolinvocation.HeadLess")) { //$NON-NLS-1$
+			return true;
+		}
+		try {
+			return java.awt.GraphicsEnvironment.isHeadless();
+		}
+		catch (final Throwable ignored) {
+			return true;
+		}
+	}
 
 	static final String CANCEL_RESPONSE = "CANCEL"; //$NON-NLS-1$
 
@@ -294,7 +307,7 @@ final class ProtocolInvocationLauncherErrorManager {
 	            }
 	        }
 
-		if (HEADLESS) {
+		if (isHeadlessUi()) {
 			LOGGER.warning("No se ha encontrado interfaz grafica para mostrar el error " //$NON-NLS-1$
 					+ AUTOFIRMA_ERROR_PREFIX + errorCode.getCode() + ": " + message); //$NON-NLS-1$
 		}

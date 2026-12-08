@@ -75,6 +75,9 @@ public class ProtocolVersionRetentionTest {
 
 	@Test
 	public void launchClearsThreadLocalProtocolVersion() {
+		// CI runners carecen de DISPLAY; forzar headless para no abrir diálogo AWT.
+		System.setProperty("java.awt.headless", "true"); //$NON-NLS-1$ //$NON-NLS-2$
+		System.setProperty("es.gob.afirma.protocolinvocation.HeadLess", "true"); //$NON-NLS-1$ //$NON-NLS-2$
 		ProtocolInvocationLauncher.launch(
 			"not-a-protocol-url", //$NON-NLS-1$
 			ProtocolVersion.getInstance(ProtocolVersion.VERSION_3),
