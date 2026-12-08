@@ -2,7 +2,8 @@ name: CI
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep tip-of-master runs; only cancel superseded PR attempts.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 on:
   push:
