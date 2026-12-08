@@ -237,7 +237,10 @@ public class AfirmaWebSocketServer extends WebSocketServer {
 		final String used = this.validatedSessions.remove(ws);
 		if (used != null) {
 			this.sessionValidator.consume(used);
+			ChannelFragmentBuffers.discardSession(used);
+			return;
 		}
+		ChannelFragmentBuffers.discardSession(this.sessionId);
 	}
 
 	/**

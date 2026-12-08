@@ -91,6 +91,8 @@ public class OmittedRowSelectionTest {
 		));
 
 		Assert.assertNotNull(lines.get(1).getSelectedIdentity());
+		Assert.assertEquals(STORE_ID, lines.get(1).getSelectedIdentity().getStoreId());
+		Assert.assertEquals(STORE_ID, lines.get(0).getSelectedIdentity().getStoreId());
 		Assert.assertTrue(lines.get(1).getSelectedIdentity().matches(certB));
 		Assert.assertFalse(lines.get(1).getSelectedIdentity().matches(certA));
 	}

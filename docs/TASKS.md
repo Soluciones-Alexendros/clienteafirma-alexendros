@@ -14,7 +14,7 @@
 
 ## En curso
 
-_(vacío tras H5.2 — retener; sin promote)_
+_(vacío tras honesty-pass pre-merge #199 — retener; sin promote)_
 
 ---
 
@@ -22,6 +22,7 @@ _(vacío tras H5.2 — retener; sin promote)_
 
 | ID | Tarea | Criterio | Evidencia |
 |----|-------|----------|-----------|
+| T-SDD-HONESTY | Pre-merge #199 | Matriz D1–D10 sin «PASA (parcial)»; `make test`/`test-sdd` ejecuta ensayos SDD; cotejo P09 falla si digests difieren; `discardSession` + almacén en fila; H2 identidad = modelo; clean-code | [MANIFIESTO.md](corte/MANIFIESTO.md) §5f · `Makefile` · `scripts/p09-cotejo-jar-deb.sh` |
 | T-SDD-H5.2 | Cierre H5 | Release cancelado documentado; §5f; retener | [MANIFIESTO.md](corte/MANIFIESTO.md) §5f |
 | T-SDD-H5-D7 | Trivy DSS busybox | CVE-2026-140044 ≥ `1.37.0-r32` | [47973488717](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973488717) **success** |
 | T-SDD-H5-D8 | Suite a11y | `make test-accessibility` PASA; Orca OMITIDO | [F7-ACCESIBILIDAD.md](F7-ACCESIBILIDAD.md) |

@@ -79,6 +79,17 @@ public class SelectedCertificateIdentityTest {
 		Assert.assertEquals(0, outputs.length);
 	}
 
+	@Test
+	public void storeIdFromPrefixedAliasUsesPrefixBeforeColon() {
+		Assert.assertEquals(
+			"synthetic-nss-profile", //$NON-NLS-1$
+			SelectedCertificateIdentity.storeIdFromPrefixedAlias("synthetic-nss-profile:alias-b") //$NON-NLS-1$
+		);
+		Assert.assertNull(SelectedCertificateIdentity.storeIdFromPrefixedAlias("sin-prefijo")); //$NON-NLS-1$
+		Assert.assertNull(SelectedCertificateIdentity.storeIdFromPrefixedAlias(null));
+		Assert.assertNull(SelectedCertificateIdentity.storeIdFromPrefixedAlias(":solo-alias")); //$NON-NLS-1$
+	}
+
 	private static X509Certificate selfSigned(final String dn) throws Exception {
 		final KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA"); //$NON-NLS-1$
 		generator.initialize(2048);

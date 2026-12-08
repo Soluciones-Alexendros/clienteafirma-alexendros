@@ -617,9 +617,10 @@ final class CertificateSelectionPanel extends JPanel implements ListSelectionLis
 		certLine.setNameCertificateBean(nameCert);
 		try {
 			if (nameCert.getCertificate() != null) {
+				final String alias = nameCert.getAlias();
 				certLine.setSelectedIdentity(SelectedCertificateIdentity.from(
-					null,
-					nameCert.getAlias(),
+					SelectedCertificateIdentity.storeIdFromPrefixedAlias(alias),
+					alias,
 					nameCert.getCertificate()
 				));
 			}

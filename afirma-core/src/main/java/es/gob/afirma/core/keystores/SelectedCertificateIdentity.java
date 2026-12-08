@@ -67,6 +67,23 @@ public final class SelectedCertificateIdentity {
 	}
 
 	/**
+	 * Prefijo de almac&eacute;n cuando el alias sigue el patr&oacute;n {@code storeId:alias}
+	 * de los gestores de almac&eacute;n del fork.
+	 * @param prefixedAlias Alias completo o {@code null}.
+	 * @return Identificador de almac&eacute;n, o {@code null} si no hay prefijo &uacute;til.
+	 */
+	public static String storeIdFromPrefixedAlias(final String prefixedAlias) {
+		if (prefixedAlias == null) {
+			return null;
+		}
+		final int separator = prefixedAlias.indexOf(':');
+		if (separator <= 0) {
+			return null;
+		}
+		return prefixedAlias.substring(0, separator);
+	}
+
+	/**
 	 * Comprueba que el certificado actual coincide con la huella confirmada.
 	 * @param certificate Certificado resuelto de nuevo en el almac&eacute;n.
 	 * @return {@code true} si la huella coincide.

@@ -727,6 +727,7 @@ class CommandProcessorThread extends Thread {
 			case MALFORMED:
 				throw new IllegalArgumentException("El idSession recibido no tiene un formato valido."); //$NON-NLS-1$
 			case EXPIRED:
+				ChannelFragmentBuffers.discardSession(requestSessionId);
 				throw new IllegalArgumentException("El idSession recibido ha caducado."); //$NON-NLS-1$
 			case REUSED:
 				throw new IllegalArgumentException("El idSession recibido ya se ha utilizado."); //$NON-NLS-1$

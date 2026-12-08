@@ -4,15 +4,15 @@
 **Contrato:** [docs/SDD.md](../SDD.md)  
 **Candidato:** `1.9.2-sdd-h4.1` (tag `v1.9.2-sdd-h4.1` @ `44cb728c3`; dossier [H4-CANDIDATE.md](H4-CANDIDATE.md); Release cancelado por timeout; **retener**, sin promote)
 
-Ninguna puerta D1–D10 obtiene PASA por este manifiesto. Los estados «Hecho» de F0–F10 son históricos y no sustituyen evidencia de candidata.
+Ninguna puerta D1–D10 obtiene PASA por este manifiesto. Los estados «Hecho» de F0–F10 son históricos y no sustituyen evidencia de candidata. La matriz **vigente** es la de §5f; las secciones §4–§5e son historial de oleada.
 
 ## 1. Referencias recalculadas en esta sesión
 
 | Referencia | Valor observado | Comando / fuente |
 |------------|-----------------|------------------|
-| `HEAD` | `d5b68ec6841c2c6d2c1945dd677a9cbf641d0097` | `git rev-parse HEAD` |
+| `HEAD` | `095ad55e8866ff7967ab7f0deb4c7f82387bd71e` | `git rev-parse HEAD` (punta de caracterización; tip de honesty-pass puede avanzar) |
 | Corte de auditoría del SDD | `93aa30a5c695ab26216a129bfccfd62f37256350` | citado en SDD §2 |
-| Relación HEAD ↔ corte | `93aa30a` es antepasado de `HEAD`; `1` commit posterior (`d5b68ec68 docs: alinear programa…`) | `git merge-base --is-ancestor` + `git rev-list --count` |
+| Relación HEAD ↔ corte | `93aa30a` es antepasado de `HEAD`; tag h4.1 `44cb728c3` es antepasado (4 commits detrás de la punta documentada) | `git merge-base --is-ancestor` + `git rev-list` |
 | Tag comunitario `v1.9.2-autofirma-alexendros` | commit `e01bbf7d3578a4edba278e1f7629e44667458bc2` | `git show -s --format=%H v1.9.2-autofirma-alexendros` |
 | POM en ese tag | `<version>1.9.1</version>`, `clienteafirma.version=1.9.1`, `afirma.legible.version=1_9_1` | `git show e01bbf7d…:pom.xml` |
 | Baseline sync | `BASELINE_COMMIT=0d7f3cf01fb65d2be5b245622d2c8f490f36e718`, `PRODUCT_VERSION=1.9.1` | [docs/BASELINE.txt](../BASELINE.txt) |
@@ -81,15 +81,17 @@ Formato Arch: **PKGBUILD** (`packaging/arch/`, P09 H3). Perfil anunciado: Debian
 
 Fuera de lo anunciado en esta candidata: ARM64, macOS, Windows, RPM, Flatpak, AppImage, Edge, DNIe, PKCS#11, servicios remotos.
 
-## 4. Hallazgos de caracterización (esta oleada)
+## 4. Hallazgos de caracterización (historial H1 · supersedido por §5b)
 
-| ID | Hallazgo | Estado |
-|----|----------|--------|
-| P03-WS-V3 | `AfirmaWebSocketServerManager` construye el WebSocket v3 con `new AfirmaWebSocketServer(port, sessionId)` sin propagar `ProtocolVersion` negociada | FALLA (caracterización; arreglo diferido) |
-| P03-STATIC | `ProtocolInvocationLauncher.requestedProtocolVersion` es campo estático compartido | FALLA (caracterización; estado por sesión lógica diferido) |
-| P02-INDEX | `CertificateSelectionPanel.getSelectedCertificateAlias` indexaba `certificateBeans` con el índice de la lista visible tras omitir filas | corregido en esta oleada (ver §5) |
-| P05-REV0 | `ValidatePdfSignature` usaba `signNames.get(0)` como revisión firmada más reciente | corregido o preservado según test (ver §5) |
-| P06-PEM | Detector trataba menciones de encabezado PEM en código de lectura como secreto | corregido en esta oleada (ver §5) |
+Estado al cierre de H1. Tras H2 (§5b) P03-WS-V3, P03-STATIC y fragmentos quedaron corregidos en código. No usar esta tabla como matriz vigente.
+
+| ID | Hallazgo | Estado al cierre H1 |
+|----|----------|---------------------|
+| P03-WS-V3 | WebSocket v3 sin `ProtocolVersion` negociada | FALLA (corregido en H2) |
+| P03-STATIC | `requestedProtocolVersion` estático compartido | FALLA (corregido en H2) |
+| P02-INDEX | Índice visible desalineado tras omitir filas | corregido |
+| P05-REV0 | `signNames.get(0)` como revisión más reciente | corregido |
+| P06-PEM | Menciones PEM en código de lectura como secreto | corregido |
 
 ## 5. Evidencia de ensayos del primer lote
 
@@ -123,9 +125,9 @@ Fecha de ejecución: 2026-12-08. Host: Omarchy / x86_64. **D1–D10 siguen abier
 
 | Invariante | Evidencia | Estado |
 |------------|-----------|--------|
-| Identidad revisada = firmante de salida (T02 parcial + T03 mínimo) | `SelectedCertificateIdentityTest` (4) + `OmittedRowSelectionTest` (1); modelo huella SHA-256 DER + almacén hasta autorización | **demostrado** |
-| Dos sesiones sintéticas no mezclan fragmentos | `FragmentIsolationTest` (2): regresión de aislamiento por `idSession` vía `ChannelFragmentBuffers` | **demostrado** |
-| PDF 2–3 firmantes / campos permutados → revisión máxima | `PdfMultiSignerRevisionTest` (1) firma real sintética + `PdfLatestRevisionSelectionTest` (helper) | **demostrado** |
+| Identidad (modelo + fila) | `SelectedCertificateIdentityTest` + `OmittedRowSelectionTest`; huella SHA-256 DER y alias de la fila visible; almacén derivado del prefijo del alias | **demostrado en modelo** — el camino de firma **no** recomprueba la huella con `stillAuthorized` antes de usar la clave (T02/T03 de punta a punta pendientes) |
+| Dos sesiones sintéticas no mezclan fragmentos | `FragmentIsolationTest`: aislamiento por `idSession` vía `ChannelFragmentBuffers`; `discardSession` al cerrar/caducar | **demostrado** |
+| PDF 2–3 firmantes / campos permutados → revisión máxima | `PdfMultiSignerRevisionTest` (1) + `PdfLatestRevisionSelectionTest` (helper) | **demostrado** (sin validador independiente ni PDF alterado) |
 
 ### Ensayos H2
 
@@ -145,7 +147,7 @@ Fecha de ejecución: 2026-12-08. Host: Omarchy / x86_64. **D1–D10 siguen abier
 | P03-WS-V3 | **corregido** (manager propaga `ProtocolVersion` al ctor v3) |
 | P03-STATIC | **corregido** (`ThreadLocal` + `clear` en `finally` de `launch`) |
 | P03 fragmentos globales | **corregido** (`ChannelFragmentBuffers` por sesión) |
-| P02 identidad/huella | **corregido** (`SelectedCertificateIdentity`) |
+| P02 identidad/huella | **modelo corregido** (`SelectedCertificateIdentity` + almacén desde alias); uso de clave sin `stillAuthorized` |
 | P04 descubrimiento | **iniciado** (fixtures + unificación de rutas; DNIe físico OMITIDO) |
 | P05 PDF real | **corregido** (test con firmas sintéticas) |
 | P06 SpongyCastle | inventariado; decisión contener; no PASA D7 |
@@ -153,7 +155,7 @@ Fecha de ejecución: 2026-12-08. Host: Omarchy / x86_64. **D1–D10 siguen abier
 
 ### Declaración de hito H2
 
-Los **tres invariantes** de [SDD.md](../SDD.md) §7 / plan H2 quedan **demostrados** con los ensayos de la tabla anterior. El candidato de publicación y las puertas D1–D10 **no** se cierran en esta oleada.
+Los invariantes de fragmentos y revisión PDF quedan demostrados en laboratorio. El de identidad queda demostrado en **modelo y selector**, no en el uso efectivo de la clave. El candidato de publicación y las puertas D1–D10 **no** se cierran en esta oleada.
 
 ## 5c. Evidencia oleada H3 · Integración del producto
 
@@ -177,7 +179,7 @@ Fecha de ejecución: 2026-12-08. Host: Omarchy / x86_64 · Firefox 161 · Chromi
 | P07 resultado/origen/PIN | `mvn -B -Denv=install -pl afirma-simple -Dtest=DocumentSignOutcomeTest …` | 0 | PASA | 4 tests; local vs sede; cancelación sin éxito |
 | P08 FlatLaf opt-in | `… -Dtest=LookAndFeelManagerThemeCommandTest` | 0 | PASA | opt-in off por defecto; sin flatlaf en CP → no aplica |
 | P08 a11y suite | `make test-accessibility` | 0 | OMITIDO | pytest ausente en host |
-| P09 cotejo JAR/DEB | `bash scripts/p09-cotejo-jar-deb.sh` | 0 | PASA (path) | digests distintos vs DEB 1.9.1; ruta `/usr/lib/Autofirma/autofirma.jar` confirmada |
+| P09 cotejo JAR/DEB | `bash scripts/p09-cotejo-jar-deb.sh` | ≠0 si digests difieren | FALLA (digest) / path OK | digests distintos vs DEB histórico 1.9.1; la ruta interna `/usr/lib/Autofirma/autofirma.jar` se confirma, pero **no** es PASA de digest |
 | P09 makepkg | `cd packaging/arch && makepkg -f` (tras copiar JAR) | 0 | PASA | paquete local; no AUR |
 | P10 sede sintética | `bash scripts/p10-synthetic-sede-selftest.sh` | 0 | PASA | portal + `interop-selftest` |
 | P10 cliente instalado | — | — | OMITIDO | no se instaló DEB/PKG en sistema para T18 estricto |
@@ -212,20 +214,22 @@ Fecha: 2026-12-08. Dossier: [H4-CANDIDATE.md](H4-CANDIDATE.md). Artefactos local
 | SBOM SHA-256 (lab local) | `516ab35189d1b1a343f21bf8c10ec0bd7a9bb7e1ac544bf901b3322ae63aa75f` |
 | Draft remoto | tag empujado; Release [47969647910](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47969647910) — verificar `isDraft=true` al terminar |
 
-### Matriz D1–D10 (ligada a digests locales)
+### Matriz D1–D10 (historial H4 · supersedida por §5f)
 
-| Puerta | Estado | Evidencia / motivo |
-|--------|--------|---------------------|
-| D1 Identidad | **PASA** (parcial) | Tag firmado `v1.9.2-sdd-h4` @ `9a70143d9`; coherencia Maven `1.9.2` / legible `1_9_1`; draft CI pendiente |
-| D2 Construcción | **PASA** (parcial lab) | T22 dual JAR idéntico; SBOM `bom.json`; SUMS; draft GitHub aún no |
-| D3 Firma válida | **PASA** (lab previo) | H2 `PdfMultiSignerRevisionTest` + corpus F2 histórico; no re-ejecución completa H4 |
-| D4 Identidad/consentimiento | **PASA** (lab) | H2 `SelectedCertificateIdentityTest` + H3 cancelación/`DocumentSignOutcomeTest` |
-| D5 Integración | **PASA** (parcial) | Sede sintética + prefix install; canal navegador/handler OS **OMITIDO** |
-| D6 Paquetes | **PASA** (parcial) | DEB+PKGBUILD construidos; install sistema/update/coexistencia **OMITIDO**; AppImage/RPM/Flatpak **NO APLICA** |
-| D7 Seguridad | **FALLA** | Trivy DSS `47823161380`; SC contener; excepción abierta hasta promote |
-| D8 Accesibilidad | **OMITIDO** | suite pytest + Orca humano ausentes |
-| D9 Operación | **PASA** (parcial) | P14 catálogo + cancelación sin éxito; T20 rendimiento **OMITIDO** |
-| D10 Distribución | **OMITIDO** | sin draft público de este SHA; retirada no ensayada; promote prohibido en H4 |
+Los digests `70d523ec…` / `d26c212c…` / `cea70727…` / `516ab351…` salieron de un freeze local sobre árbol sucio en `59e52bdc1`. **No** corresponden al tag h4.1 ni a `HEAD` `095ad55e8`. Historial; la matriz vigente está en §5f.
+
+| Puerta | Estado H4 | Evidencia / motivo |
+|--------|-----------|---------------------|
+| D1 Identidad | OMITIDO | Tag h4 ≠ punta; draft pendiente |
+| D2 Construcción | OMITIDO | Dual build lab sobre árbol sucio; sin draft |
+| D3 Firma válida | OMITIDO | Lab H2/F2; no sobre activos de candidata |
+| D4 Identidad/consentimiento | OMITIDO | Modelo/tests; sin huella en uso de clave |
+| D5 Integración | OMITIDO | Handler OS omitido |
+| D6 Paquetes | OMITIDO | Install/update/coexistencia omitidos |
+| D7 Seguridad | FALLA | Trivy DSS `47823161380`; SC contener |
+| D8 Accesibilidad | OMITIDO | Suite + Orca ausentes en H4 |
+| D9 Operación | OMITIDO | T20 omitido |
+| D10 Distribución | OMITIDO | Sin draft; promote prohibido |
 
 ### Draft remoto
 
@@ -244,11 +248,7 @@ Constancia: mantenedor Alexendros · 2026-12-08 · tag firmado; decisión docume
 | Run fallido | [47969647910](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47969647910) · `StrictSslChecksTest.permissiveAppliesOnlyToThatRequestAndWarns` |
 | Fix lab | JDK 8 · `StrictSslChecksTest` PASA · `make validate` PASA |
 | Tag h4.1 | `v1.9.2-sdd-h4.1` @ `44cb728c330821f4713439449c9476d55596de2e` (firmado SSH) |
-| D1 | parcial (tag h4.1 existe; draft CI no) |
-| D2 | **PASA** lab (`make validate` en Release hasta el paso validate) |
-| D7 | ver §5f (imagen DSS) |
-| D8 | ver §5f |
-| D10 | ver §5f |
+| D1–D10 | ver matriz vigente §5f (sin «PASA (parcial)») |
 | Decisión | **Retener / no promover** |
 
 ## 5f. Evidencia oleada H5 / H5.2 · Puertas bloqueantes y cierre
@@ -257,29 +257,27 @@ Fecha: 2026-12-08. Host: Omarchy / x86_64. Sin promote.
 
 | Campo | Valor |
 |-------|-------|
-| Tag candidato | `v1.9.2-sdd-h4.1` @ `44cb728c3` |
-| Release h4.1 | [47973365054](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973365054) **cancelled** — timeout 90 min en `Build all release modules with tests` (`mvn clean install`); `make validate` había **PASA**; **sin** GitHub Release / assets |
-| D7 imagen DSS | **PASA** — [47973488717](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973488717) (`dss-image-v1.9.2-h5-busybox`, busybox ≥ `1.37.0-r32`) |
-| D7 SpongyCastle | **CONTENER** — [P06-DEPENDENCY-INVENTORY.md](P06-DEPENDENCY-INVENTORY.md) |
-| D8 suite a11y | **PASA** lab — `make test-accessibility` 3/3 ([F7-ACCESIBILIDAD.md](../F7-ACCESIBILIDAD.md)) |
-| D8 Orca humano | **OMITIDO** |
-| D10 digests draft | **OMITIDO** — no hay draft ni assets remotos de h4.1 |
-| Digests lab | siguen siendo los de `dist/h4-candidate/` (§5d / H4-CANDIDATE); no cotejables con CI |
+| Punta documentada | `095ad55e8866ff7967ab7f0deb4c7f82387bd71e` |
+| Tag candidato | `v1.9.2-sdd-h4.1` @ `44cb728c3` (**4 commits detrás** de la punta) |
+| Release h4.1 | [47973365054](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973365054) **cancelled** — timeout 90 min en `Build all release modules with tests`; `make validate` había pasado en ese run; **sin** GitHub Release / assets |
+| Digests lab `70d523ec…` etc. | Freeze en árbol sucio `59e52bdc1` → **no** ligados a `095ad55e8` ni a h4.1 |
 | Decisión | **Retener / no promover** |
 
-### Matriz D1–D10 (post H5.2)
+### Matriz D1–D10 vigente (post honesty-pass · SDD §9)
+
+Solo PASA / FALLA / OMITIDO / NO APLICA. OMITIDO deja la puerta aplicable pendiente. Un ensayo de laboratorio sobre un SHA distinto no acredita la candidata.
 
 | Puerta | Estado | Evidencia / motivo |
 |--------|--------|---------------------|
-| D1 Identidad | **PASA** (parcial) | Tag firmado h4.1; Maven `1.9.2` / legible `1_9_1`; sin draft CI |
-| D2 Construcción | **PASA** (parcial) | validate en Release OK; dual build lab T22; empaquetado CI no completó |
-| D3 Firma válida | **PASA** (lab previo) | H2 PDF multifirma / corpus |
-| D4 Identidad/consentimiento | **PASA** (lab) | H2/H3 identidad + cancelación |
-| D5 Integración | **PASA** (parcial) | Sede sintética + prefix; handler OS OMITIDO |
-| D6 Paquetes | **PASA** (parcial lab) | DEB+PKGBUILD locales; install sistema OMITIDO |
-| D7 Seguridad | **PASA** (imagen) + SC CONTENER | DSS Trivy verde; SC no migrado |
-| D8 Accesibilidad | **PASA** (suite) / Orca OMITIDO | pytest 3/3; sin sesión humana |
-| D9 Operación | **PASA** (parcial) | P14; T20 OMITIDO |
-| D10 Distribución | **OMITIDO** | Release cancelado; sin bytes draft; promote prohibido |
+| D1 Identidad | **OMITIDO** | Tag h4.1 no apunta a la punta; sin draft CI; Maven `1.9.2` / legible `1_9_1` documentados |
+| D2 Construcción | **OMITIDO** | Empaquetado Release no completó; dual build lab no es de este SHA ni de dos entornos limpios |
+| D3 Firma válida | **OMITIDO** | Lab H2/F2 existe; no hay corpus sobre activos descargables de candidata ni validador independiente T09/T10 completo |
+| D4 Identidad/consentimiento | **OMITIDO** | Modelo + fila omitida + cancelación en test; el uso de la clave no comprueba huella (`stillAuthorized` sin llamadores de producto) |
+| D5 Integración | **OMITIDO** | Sede sintética + prefix; handler OS / cliente instalado / AutoScript v3–v4.1 omitidos |
+| D6 Paquetes | **OMITIDO** | DEB+PKGBUILD de lab; T16 install/update/coexistencia/uninstall omitidos. AppImage/RPM/Flatpak **NO APLICA** al primer perfil |
+| D7 Seguridad | **OMITIDO** | Imagen DSS Trivy **verde** en [47973488717](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47973488717); SpongyCastle **CONTENER** abierto; `make security-material` fuera de `validate`/CI push |
+| D8 Accesibilidad | **OMITIDO** | Suite de cadenas en fuentes puede pasar; Orca humano y piloto omitidos ([F7-ACCESIBILIDAD.md](../F7-ACCESIBILIDAD.md)) |
+| D9 Operación | **OMITIDO** | Catálogo P14 + cancelación en test; T20 rendimiento omitido |
+| D10 Distribución | **OMITIDO** | Release cancelado; sin bytes draft; T23 retirada no ensayada; promote prohibido |
 
-Constancia: H5.2 cierra el tablero de puertas con **retener**. Nuevo candidato Release solo tras sí explícito (p. ej. acotar `mvn clean install` del workflow).
+Constancia: honesty-pass alinea el vocabulario con el SDD. H5.2 cierra el tablero con **retener**. Nuevo candidato Release solo tras sí explícito.

@@ -47,4 +47,15 @@ public class FragmentIsolationTest {
 		Assert.assertEquals(1, CommandProcessorThread.snapshotRequestFragments(SESSION_A).size());
 		Assert.assertTrue(CommandProcessorThread.snapshotRequestFragments(SESSION_B).isEmpty());
 	}
+
+	@Test
+	public void discardSessionRemovesBuffersAndLeavesOtherIntact() {
+		ChannelFragmentBuffers.forSession(SESSION_A).request.add("expire-A"); //$NON-NLS-1$
+		ChannelFragmentBuffers.forSession(SESSION_B).request.add("keep-B"); //$NON-NLS-1$
+		ChannelFragmentBuffers.discardSession(SESSION_A);
+
+		Assert.assertTrue(CommandProcessorThread.snapshotRequestFragments(SESSION_A).isEmpty());
+		Assert.assertEquals(1, CommandProcessorThread.snapshotRequestFragments(SESSION_B).size());
+		Assert.assertEquals("keep-B", CommandProcessorThread.snapshotRequestFragments(SESSION_B).get(0)); //$NON-NLS-1$
+	}
 }

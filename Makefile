@@ -3,7 +3,8 @@
 
 COMMUNITY_SCRIPTS := $(wildcard scripts/*.sh scripts/interop/*.sh)
 
-.PHONY: help lint quality test test-community smoke build validate \
+.PHONY: help lint quality test test-sdd test-sdd-ui-keystores test-sdd-mozilla \
+	test-sdd-simple test-community smoke build validate \
 	review360 review360-r2 remediation360 security-material test-crypto test-accessibility \
 	interop-ci interop-local interop-selftest
 
@@ -11,7 +12,8 @@ help:
 	@printf '%s\n' \
 	  'make lint              contract checks (Propósito, LICENSE, POM)' \
 	  'make quality           lint + bash -n + shellcheck on scripts/*.sh' \
-	  'make test              mvn test (core + crypto + canal local real de T8)' \
+	  'make test              mvn test (core + crypto + SDD keystores + canal local T8/SDD)' \
+	  'make test-sdd          ensayos SDD P02–P08 (identidad, canal, perfiles, UI)' \
 	  'make test-community    invariantes capa comunitaria (vectores, docs)' \
 	  'make smoke             inventario fork + smoke comunitario' \
 	  'make build             package afirma-core (+deps)' \
@@ -34,19 +36,39 @@ quality: lint
 		echo "shellcheck no instalado; omitido (CI lo instala)"; \
 	fi
 
-TEST_MODULES := afirma-core,afirma-core-keystores,afirma-core-massive,afirma-crypto-batch-client,afirma-crypto-cades,afirma-crypto-cades-multi,afirma-crypto-cadestri-client,afirma-crypto-cipher2,afirma-crypto-cms,afirma-crypto-core-pkcs7,afirma-crypto-core-pkcs7-tsp,afirma-crypto-core-xml,afirma-crypto-odf,afirma-crypto-ooxml,afirma-crypto-padestri-client,afirma-crypto-pdf,afirma-crypto-pdf-common,afirma-crypto-validation,afirma-crypto-xades,afirma-crypto-xadestri-client,afirma-crypto-xmlsignature
+# afirma-keystores-mozilla entra en env-dev; afirma-ui-core-jse-keystores exige -Denv=install.
+TEST_MODULES := afirma-core,afirma-core-keystores,afirma-core-massive,afirma-crypto-batch-client,afirma-crypto-cades,afirma-crypto-cades-multi,afirma-crypto-cadestri-client,afirma-crypto-cipher2,afirma-crypto-cms,afirma-crypto-core-pkcs7,afirma-crypto-core-pkcs7-tsp,afirma-crypto-core-xml,afirma-crypto-odf,afirma-crypto-ooxml,afirma-crypto-padestri-client,afirma-crypto-pdf,afirma-crypto-pdf-common,afirma-crypto-validation,afirma-crypto-xades,afirma-crypto-xadestri-client,afirma-crypto-xmlsignature,afirma-keystores-mozilla
+
+# Ensayos SDD que el filtro de afirma-simple debe conservar en CI (P02–P08 / canal).
+SDD_SIMPLE_TESTS := HttpChannelIntegrationTest,WebSocketChannelIntegrationTest,StrictSslChecksPreferenceTest,FragmentIsolationTest,ProtocolVersionRetentionTest,DocumentSignOutcomeTest,LookAndFeelManagerThemeCommandTest
+SDD_UI_KEYSTORE_TESTS := OmittedRowSelectionTest,CertificateSearchFilterTest
+
+# P02 selector UI (módulo solo en env-install / autofirma).
+test-sdd-ui-keystores:
+	mvn -B -Denv=install -pl afirma-ui-core-jse-keystores -am \
+		-Dtest='$(SDD_UI_KEYSTORE_TESTS)' \
+		-Dsurefire.failIfNoSpecifiedTests=false test
+
+test-sdd-mozilla:
+	mvn -B -pl afirma-keystores-mozilla -am \
+		-Dtest='FirefoxProfilePathDiscoveryTest' \
+		-Dsurefire.failIfNoSpecifiedTests=false test
+
+# Canal local real (T8) + ensayos SDD de afirma-simple (perfil env-install).
+test-sdd-simple:
+	mvn -B -Denv=install -pl afirma-simple -am \
+		-Dtest='$(SDD_SIMPLE_TESTS)' \
+		-Dsurefire.failIfNoSpecifiedTests=false test
+
+test-sdd: test-sdd-ui-keystores test-sdd-mozilla test-sdd-simple
 
 test:
 	mvn -B -pl $(TEST_MODULES) -am test
 	mvn -B -pl afirma-core jacoco:report
 	mkdir -p dist/jacoco-afirma-core
 	cp -a afirma-core/target/site/jacoco/. dist/jacoco-afirma-core/
-# Canal local real (T8): servidores websocket y HTTP con sus clientes.
-# Se usa el perfil env-install para que la reactor incluya los modulos del fork
-# (con -Pautofirma, afirma-core se resolveria del repositorio central).
-	mvn -B -Denv=install -pl afirma-simple -am \
-		-Dtest='HttpChannelIntegrationTest,WebSocketChannelIntegrationTest,StrictSslChecksPreferenceTest' \
-		-Dsurefire.failIfNoSpecifiedTests=false test
+	$(MAKE) test-sdd-ui-keystores
+	$(MAKE) test-sdd-simple
 
 test-crypto:
 	cd tests/validation-harness && mvn -B test

@@ -26,7 +26,12 @@ final class ChannelFragmentBuffers {
 		return BY_SESSION.computeIfAbsent(sessionKey(idSession), k -> new SessionBuffers());
 	}
 
-	static void clearSession(final String idSession) {
+	/**
+	 * Libera los fragmentos de una sesi&oacute;n al cerrar o caducar el canal.
+	 * Idempotente: un identificador ausente no tiene efecto.
+	 * @param idSession Identificador de sesi&oacute;n del canal (puede ser {@code null}).
+	 */
+	static void discardSession(final String idSession) {
 		final SessionBuffers buffers = BY_SESSION.remove(sessionKey(idSession));
 		if (buffers != null) {
 			buffers.reset();
