@@ -236,3 +236,17 @@ Ejecutado tras sí del operador: `git push origin v1.9.2-sdd-h4`. Workflow Relea
 **Retener / no promover.** Referencias: este §5d + [H4-CANDIDATE.md](H4-CANDIDATE.md). Cero promote (`T-REL-192-PUB` sigue pendiente). Cerrar D7/D8/D10 antes de candidata publicable.
 
 Constancia: mantenedor Alexendros · 2026-12-08 · tag firmado; decisión documental de retener borrador.
+
+## 5e. Evidencia oleada H4.1 · Remediación Release
+
+| Campo | Valor |
+|-------|-------|
+| Run fallido | [47969647910](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47969647910) · `StrictSslChecksTest.permissiveAppliesOnlyToThatRequestAndWarns` |
+| Fix lab | JDK 8 · `StrictSslChecksTest` PASA · `make validate` PASA |
+| Tag h4.1 | **pendiente de sí** (`v1.9.2-sdd-h4.1`) |
+| D1 | parcial (tag h4 fallido; h4.1 pendiente) |
+| D2 | **PASA** lab (`make validate`); draft CI pendiente h4.1 |
+| D7 | **FALLA** (sin cambio) |
+| D8 | **OMITIDO** (sin cambio) |
+| D10 | **OMITIDO** hasta draft h4.1 |
+| Decisión | **Retener / no promover** |

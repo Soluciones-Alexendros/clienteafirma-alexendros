@@ -12,13 +12,15 @@
 
 ---
 
-## En curso (SDD)
+## En curso (SDD · H4.1)
 
 | ID | Tarea | Criterio | Evidencia |
 |----|-------|----------|-----------|
-| T-SDD-H4-DRAFT | Draft remoto `v1.9.2-sdd-h4` | Tag empujado; confirmar `isDraft=true` al verde Release | [run 47969647910](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47969647910) |
+| T-SDD-H4.1-FIX | StrictSslChecks / validate | `StrictSslChecksTest` + `make validate` verdes | afirma-core SSL |
+| T-SDD-H4.1-TAG | Candidata `v1.9.2-sdd-h4.1` | Tras sí: tag + draft `isDraft=true` | release.yml |
+| T-SDD-H4.1-DOC | Dossier §5e | D1/D2/D10; retener | H4-CANDIDATE + manifiesto |
 
-H4: **retener, no promover**. D7 FALLA; D8/D10 OMITIDO.
+H4 tag `v1.9.2-sdd-h4`: Release [47969647910](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47969647910) **FALLA** (`StrictSslChecksTest.permissiveAppliesOnlyToThatRequestAndWarns`). Sin draft. Retener / no promote.
 
 ---
 

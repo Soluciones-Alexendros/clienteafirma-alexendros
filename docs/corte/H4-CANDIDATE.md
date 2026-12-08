@@ -4,7 +4,17 @@
 **Host:** Omarchy / x86_64  
 **Candidata ID:** `1.9.2-sdd-h4`  
 **Tag:** `v1.9.2-sdd-h4` → `9a70143d95544fc251094c846562a87b23abfd0a` (firmado SSH)  
-**Draft remoto:** tag empujado 2026-12-08 tras sí del operador; workflow [Release run 47969647910](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47969647910) en curso → verificar `isDraft=true` al completar. **Sin promote.**
+**Draft remoto H4:** [Release 47969647910](https://github.com/Soluciones-Alexendros/clienteafirma-alexendros/actions/runs/47969647910) **FALLA** (`StrictSslChecksTest`); **no hay** GitHub Release. **Sin promote.**
+
+## H4.1 · Remediación (2026-12-08)
+
+| Campo | Valor |
+|-------|-------|
+| Causa raíz | `make validate` en Release: `StrictSslChecksTest.permissiveAppliesOnlyToThatRequestAndWarns` (WARNING `propiedad disableSslChecks` no capturado; flake por SSL global entre tests) |
+| Fix | Reset SSL en `@Before`/`@After`; constante `DISABLE_SSL_CHECKS_PROPERTY_REASON`; aviso redundante en `UrlHttpManagerImpl` |
+| Lab | `JAVA_HOME=…/java-8-openjdk` · `mvn -pl afirma-core -Dtest=StrictSslChecksTest` PASA · **`make validate` PASA** |
+| Tag previsto | `v1.9.2-sdd-h4.1` (no reescribe `v1.9.2-sdd-h4`) |
+| Draft h4.1 | **pendiente de sí** del operador para tag/push |
 
 ## Identidades
 
@@ -50,22 +60,15 @@ Comando: `bash scripts/h4-freeze-and-pregates.sh` → código 0.
 | D8 suite a11y | **OMITIDO** | pytest/tools |
 | D8 Orca humano | **OMITIDO** | sin operador |
 
-## Draft remoto (autorizado)
+## Draft remoto
 
-```text
-tag v1.9.2-sdd-h4 @ 9a70143d95544fc251094c846562a87b23abfd0a
-push origin v1.9.2-sdd-h4 → Release workflow 47969647910
-```
+| Tag | Resultado |
+|-----|-----------|
+| `v1.9.2-sdd-h4` | Release FALLA; sin assets draft |
+| `v1.9.2-sdd-h4.1` | Tras sí: `git tag -s` + push → `release.yml`; verificar `isDraft=true` |
 
-Verificación pendiente al verde del workflow:
+**Prohibido:** `isDraft=false` / promote.
 
-```bash
-gh release view v1.9.2-sdd-h4 --json isDraft,tagName,url
-# Esperado: isDraft=true
-```
+## Decisión
 
-**Prohibido en H4:** `isDraft=false` / promote.
-
-## Decisión H4 (propuesta)
-
-**Retener borrador / no promover.** Motivos: D7 Trivy FALLA, D8 OMITIDO, draft remoto aún no autorizado, working tree no congelado en un único commit limpio. Listo para promote solo cuando: (1) sí a tag+draft, (2) D7 cerrado o excepción firmada, (3) D8 con evidencia o exclusión de matriz, (4) SHA de tag = árbol publicado.
+**Retener / no promover.** D7 Trivy FALLA; D8 OMITIDO; D10 sin draft usable hasta h4.1 verde.
