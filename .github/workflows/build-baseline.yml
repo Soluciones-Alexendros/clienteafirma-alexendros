@@ -30,10 +30,12 @@ jobs:
           cache-dependency-path: pom.xml
 
       # Full reactor first (BC modules), then product profile for JAR/WARs.
+      # mvn-with-retry covers Maven Central 429 while resolving plugins.
       - name: Build (full install + env=install)
         run: |
-          mvn -B clean install -Dmaven.test.skip=true
-          mvn -B install -Dmaven.test.skip=true -Denv=install
+          chmod +x scripts/ci/mvn-with-retry.sh
+          scripts/ci/mvn-with-retry.sh -B clean install -Dmaven.test.skip=true
+          scripts/ci/mvn-with-retry.sh -B install -Dmaven.test.skip=true -Denv=install
 
       - name: Upload autofirma.jar
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

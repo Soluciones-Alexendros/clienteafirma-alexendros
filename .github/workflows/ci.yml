@@ -200,25 +200,12 @@ jobs:
       - name: Build project and generate CycloneDX SBOM
         run: |
           set -euo pipefail
-          attempt=1
-          max_attempts=4
-          while true; do
-            if mvn -B clean install -DskipTests -Denv=install \
-              org.cyclonedx:cyclonedx-maven-plugin:2.7.6:makeAggregateBom \
-              -DoutputFormat=json \
-              -DoutputName=bom \
-              -DschemaVersion=1.5; then
-              break
-            fi
-            if (( attempt >= max_attempts )); then
-              echo "SBOM generation failed after ${max_attempts} attempts" >&2
-              exit 1
-            fi
-            sleep_for=$(( attempt * 30 ))
-            echo "SBOM/Maven attempt ${attempt} failed; retrying in ${sleep_for}s..." >&2
-            sleep "${sleep_for}"
-            attempt=$(( attempt + 1 ))
-          done
+          chmod +x scripts/ci/mvn-with-retry.sh
+          scripts/ci/mvn-with-retry.sh -B clean install -DskipTests -Denv=install \
+            org.cyclonedx:cyclonedx-maven-plugin:2.7.6:makeAggregateBom \
+            -DoutputFormat=json \
+            -DoutputName=bom \
+            -DschemaVersion=1.5
           test -f target/bom.json
 
       - name: Upload SBOM as artifact
